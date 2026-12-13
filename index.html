@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nihongo Grove · Free Japanese learning games</title>
+  <meta name="description" content="Learn Japanese through play. Practice hiragana and katakana in Kana Rain and build your vocabulary in Kotoba Bloom. Play free in your browser.">
+  <meta name="theme-color" content="#fffcf3">
+  <link rel="canonical" href="https://nihongogrove.top/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nihongo Grove · Learn Japanese through play">
+  <meta property="og:url" content="https://nihongogrove.top/">
+  <meta property="og:description" content="Read falling kana in Kana Rain and solve word puzzles in Kotoba Bloom. Play for free on your phone or computer.">
+  <meta property="og:image" content="https://nihongogrove.top/assets/grove-share.jpg">
+  <meta property="og:image:alt" content="A little water spirit reads a book in a sunny Japanese grove beside a red bridge.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="portal.js"></script>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Nihongo Grove","url":"https://nihongogrove.top/","inLanguage":"en","about":"Learning Japanese"}
+  </script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M8 6h8c3.7 0 4.1 2.3 5.3 8.1 1.2 5.6-1.8 6.3-4.3 3.6L15.4 16H8.6L7 17.7c-2.5 2.7-5.5 2-4.3-3.6C3.9 8.3 4.3 6 8 6Z"/>
+      <path d="M6 11.3h4m-2-2v4m7.3-1.15h.15m2.2-2.1h.15"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24">
+      <path d="M12 6c-3-2-6-2.5-10-1.7V19c3.6-.9 6.6-.6 10 1 3.4-1.6 6.4-1.9 10-1V4.3C18 3.5 15 4 12 6Zm0 0v14"/>
+    </symbol>
+    <symbol id="sprig" viewBox="0 0 42 30">
+      <path d="M4 11c8.5.3 14.6 3.7 18 10C13 22 7.4 18 4 11" fill="#86a54d"/>
+      <path d="M26 2c-5.7 7.4-4.5 14.2 2.5 20C32.4 14 31 7 26 2" fill="#558746"/>
+      <path d="M17 27.5c4.9-5 12-6.3 19-4-5.8 5.8-12.2 6.6-19 4" fill="#8da63d"/>
+      <circle cx="13" cy="5" r="2.5" fill="#edae40"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2.8a1.45 1.45 0 0 1 2.2-1.24l8.7 5.2a1.45 1.45 0 0 1 0 2.48l-8.7 5.2A1.45 1.45 0 0 1 3 13.2Z"/></symbol>
+  </svg>
+  <a href="#games" class="skip">Skip to games</a>
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="46" height="46">Nihongo Grove</a>
+      <nav aria-label="Main">
+        <a href="#games"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Games</a>
+        <a href="#study"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Study materials</a>
+        <button class="about" type="button" aria-haspopup="dialog" hidden>About</button>
+      </nav>
+      <button id="music" type="button" aria-label="Background music" title="Play background music" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+          <path d="M11 4 5.6 9H2.5v6h3.1l5.4 5Z"/>
+          <path class="quiet" d="m16 9 6 6m0-6-6 6"/>
+          <path class="playing" d="M15.1 8.2a5.5 5.5 0 0 1 0 7.6M18 5a9.4 9.4 0 0 1 0 14"/>
+        </svg>
+      </button>
+      <audio preload="none" loop src="assets/garden.mp3"></audio>
+      <span class="sr-only" id="feedback" role="status"></span>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="intro">
+      <picture>
+        <source media="(max-width: 740px)" srcset="assets/grove-small.webp">
+        <img src="assets/grove.webp" alt="" width="2172" height="724" fetchpriority="high">
+      </picture>
+      <div class="wrap">
+        <div class="intro">
+          <h1 id="intro">Learn Japanese<br>through <em>play.<svg aria-hidden="true" viewBox="0 0 177 20" preserveAspectRatio="none">
+            <path fill="#f0af31" d="M1 14Q60-3 155 5l20 4-7 1 5 3Q105 5 5 18L9 16 0 17Z"/>
+          </svg></em></h1>
+          <p>Practice kana and learn new words with free games in your browser.</p>
+        </div>
+      </div>
+      <svg class="wave" viewBox="0 0 1400 50" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0,22C180,46 298,36 470,24S786,5 970,22s310,19 430-10v38H0Z"/>
+      </svg>
+    </section>
+    <div class="wrap content">
+      <section id="games" aria-labelledby="games-title">
+        <h2 id="games-title"><svg aria-hidden="true"><use href="#sprig"/></svg>Games<svg aria-hidden="true"><use href="#sprig"/></svg></h2>
+        <div class="grid"><!-- games --></div>
+      </section>
+      <section id="study" aria-labelledby="study-title">
+        <h2 id="study-title"><svg aria-hidden="true"><use href="#sprig"/></svg>Study materials<svg aria-hidden="true"><use href="#sprig"/></svg></h2>
+        <div class="grid"><!-- materials --></div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Nihongo Grove</a>
+      <a href="https://github.com/WesleySabino/japanese-games">Game source</a>
+      <a href="https://github.com/WesleySabino/nihongo-grove-portal/blob/main/ART.md">Credits</a>
+    </div>
+  </footer>
+  <dialog aria-labelledby="about-title">
+    <form method="dialog">
+      <button aria-label="Close" autofocus><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+    <img src="assets/mark.svg" width="54" height="54" alt="">
+    <h2 id="about-title">About Nihongo Grove</h2>
+    <p>Nihongo Grove is a collection of free games and study materials for people learning Japanese.</p>
+    <p>New to kana? Start with <strong>Kana Rain</strong> to practice reading the characters. Once you know some hiragana, try building words in <strong>Kotoba Bloom</strong>.</p>
+    <p>Both games work with touch or a keyboard. Your progress stays in this browser on this device. No account is needed.</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "games": [
+    {
+      "title": "Kana Rain",
+      "description": "Read the falling hiragana and katakana before they reach the pond.",
+      "url": "https://kana-rain.nihongogrove.top/",
+      "cover": "rain"
+    },
+    {
+      "title": "Kotoba Bloom",
+      "description": "Swap one hiragana tile at a time to turn one word into another.",
+      "url": "https://kotoba-bloom.nihongogrove.top/",
+      "cover": "bloom"
+    }
+  ],
+  "decks": [],
+  "videos": []
+}

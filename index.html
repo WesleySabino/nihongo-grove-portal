@@ -19,12 +19,16 @@
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/nihongo-analytics.css">
+  <script defer src="assets/nihongo-language.js"></script>
+  <script defer src="translations.js"></script>
   <script defer src="portal.js"></script>
+  <script defer src="assets/nihongo-analytics.js" data-app="hub" data-measurement-id="G-F69S8JDW5M"></script>
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebSite","name":"Nihongo Grove","url":"https://nihongogrove.top/","inLanguage":"en","about":"Learning Japanese"}
+    {"@context":"https://schema.org","@type":"WebSite","name":"Nihongo Grove","url":"https://nihongogrove.top/","inLanguage":["en","es","pt"],"about":"Learning Japanese"}
   </script>
 </head>
-<body id="top">
+<body id="top" class="ng-has-settings">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="gamepad" viewBox="0 0 24 24">
       <path d="M8 6h8c3.7 0 4.1 2.3 5.3 8.1 1.2 5.6-1.8 6.3-4.3 3.6L15.4 16H8.6L7 17.7c-2.5 2.7-5.5 2-4.3-3.6C3.9 8.3 4.3 6 8 6Z"/>
@@ -50,6 +54,11 @@
         <a href="#study"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Study materials</a>
         <button class="about" type="button" aria-haspopup="dialog" hidden>About</button>
       </nav>
+      <label class="language" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg>
+        <span aria-hidden="true" data-language-code>EN</span>
+        <select data-language hidden></select>
+      </label>
       <button id="music" type="button" aria-label="Background music" title="Play background music" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
           <path d="M11 4 5.6 9H2.5v6h3.1l5.4 5Z"/>
@@ -93,6 +102,7 @@
   <footer>
     <div class="wrap">
       <a href="#top" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Nihongo Grove</a>
+      <button type="button" data-analytics-settings hidden>Analytics and privacy</button>
       <a href="https://github.com/WesleySabino/japanese-games">Game source</a>
       <a href="https://github.com/WesleySabino/nihongo-grove-portal/blob/main/ART.md">Credits</a>
     </div>
@@ -104,7 +114,7 @@
     <img src="assets/mark.svg" width="54" height="54" alt="">
     <h2 id="about-title">About Nihongo Grove</h2>
     <p>Nihongo Grove is a collection of free games and study materials for people learning Japanese.</p>
-    <p>New to kana? Start with <strong>Kana Rain</strong> to practice reading the characters. Once you know some hiragana, try building words in <strong>Kotoba Bloom</strong>.</p>
+    <p data-copy="gettingStarted">New to kana? Start with <strong>Kana Rain</strong> to practice reading the characters. Once you know some hiragana, try building words in <strong>Kotoba Bloom</strong>.</p>
     <p>Both games work with touch or a keyboard. Your progress stays in this browser on this device. No account is needed.</p>
   </dialog>
 </body>

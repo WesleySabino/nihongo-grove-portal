@@ -1,3 +1,16 @@
+const { t } = window.NihongoLanguage
+document.querySelector('.language').hidden = false
+document.querySelector('[data-analytics-settings]').hidden = false
+const catalog = [...document.querySelectorAll('[data-catalog]')].map(node => [node, node.textContent])
+function translateCatalog() {
+  for (const [node, fallback] of catalog) node.textContent = node.dataset[document.documentElement.lang] || fallback
+  for (const link of document.querySelectorAll('a.game')) {
+    link.setAttribute('aria-label', t('Play {0}', link.querySelector('h3').textContent))
+  }
+}
+translateCatalog()
+window.addEventListener('nihongo-language-change', translateCatalog)
+
 const about = document.querySelector('.about')
 const dialog = document.querySelector('dialog')
 if (dialog.showModal) {
@@ -20,7 +33,7 @@ if (audio.canPlayType('audio/mpeg')) {
   music.hidden = false
   const update = () => {
     music.setAttribute('aria-pressed', String(!audio.paused))
-    music.title = audio.paused ? 'Play background music' : 'Pause background music'
+    music.title = t(audio.paused ? 'Play background music' : 'Pause background music')
   }
   const play = async () => {
     try {
@@ -28,10 +41,14 @@ if (audio.canPlayType('audio/mpeg')) {
     } catch (error) {
       if (error.name === 'AbortError') return
       requested = false
-      feedback.textContent = 'Music unavailable. Try playing it again.'
+      feedback.textContent = t('Music unavailable. Try playing it again.')
       update()
     }
   }
+  window.addEventListener('nihongo-language-change', () => {
+    if (feedback.textContent) feedback.textContent = t('Music unavailable. Try playing it again.')
+    update()
+  })
   audio.addEventListener('play', update)
   audio.addEventListener('pause', update)
   music.addEventListener('click', () => {

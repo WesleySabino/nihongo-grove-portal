@@ -4,13 +4,29 @@
       "title": "Kana Rain",
       "description": "Read the falling hiragana and katakana before they reach the pond.",
       "url": "https://kana-rain.nihongogrove.top/",
-      "cover": "rain"
+      "cover": "rain",
+      "translations": {
+        "es": {
+          "description": "Lee los hiragana y katakana que caen antes de que lleguen al estanque."
+        },
+        "pt": {
+          "description": "Leia os hiragana e katakana que caem antes que cheguem ao lago."
+        }
+      }
     },
     {
       "title": "Kotoba Bloom",
       "description": "Swap one hiragana tile at a time to turn one word into another.",
       "url": "https://kotoba-bloom.nihongogrove.top/",
-      "cover": "bloom"
+      "cover": "bloom",
+      "translations": {
+        "es": {
+          "description": "Cambia una ficha de hiragana a la vez para transformar una palabra en otra."
+        },
+        "pt": {
+          "description": "Troque uma peça de hiragana por vez para transformar uma palavra em outra."
+        }
+      }
     }
   ],
   "decks": [],

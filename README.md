@@ -42,6 +42,23 @@ Before publishing layout changes, check both game links on a phone and desktop, 
 
 GitHub Pages uses GitHub Actions as the source, `nihongogrove.top` as its custom domain and HTTPS enforcement. The apex uses [GitHub Pages addresses](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and `www` points to `wesleysabino.github.io`.
 
-The portal has no analytics, account system or third-party media embeds. All its assets are served locally. Its optional soundtrack starts only on request. Each linked site handles its own data and settings.
+The portal serves its artwork and music locally. Music starts on request. There are no user accounts or third-party media embeds.
+
+## Language and optional analytics
+
+The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header picker lets visitors override this choice or return to the device setting. The `ng_language` preference is shared with both games on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
+
+Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a deck could include this field.
+
+```json
+"translations": {
+  "es": { "title": "Palabras del jardín", "description": "Repasa 20 palabras sobre plantas y flores." },
+  "pt": { "title": "Palavras do jardim", "description": "Revise 20 palavras sobre plantas e flores." }
+}
+```
+
+The existing Nihongo Grove GA4 property `G-F69S8JDW5M` receives page views and `app_open` events for allowlisted game links after opt-in. The footer reopens preferences. Local previews, Do Not Track and Global Privacy Control keep measurement off. See the [privacy notice](public/privacy.html).
+
+The privacy page and its scripts, `nihongo-language.js` and `nihongo-analytics.*` are published locally in each site. Keep these files in sync with the copies in the [games repository](https://github.com/WesleySabino/japanese-games).
 
 Original work is licensed under the [MIT License](LICENSE). See [artwork, music and font notices](ART.md) for the other terms.

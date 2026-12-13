@@ -35,11 +35,21 @@ function artwork(cover) {
   return `<span class="cover"><img src="assets/${cover}" alt=""></span>`
 }
 
+// Catalog copy stays text-only. English links and labels also work without scripts.
+function localized(item, field) {
+  const translations = ['es', 'pt'].flatMap(code => {
+    const text = item.translations?.[code]?.[field]
+    return text === undefined ? [] : [`data-${code}="${escape(text)}"`]
+  })
+  const original = escape(item[field])
+  return translations.length ? `<span data-catalog ${translations.join(' ')}>${original}</span>` : original
+}
+
 function game(item) {
   return `<a class="game" href="${link(item, 'games')}" aria-label="Play ${escape(item.title)}">
     ${artwork(item.cover)}
     <div class="details">
-      <div><h3>${escape(item.title)}</h3><p>${escape(item.description)}</p></div>
+      <div><h3>${localized(item, 'title')}</h3><p>${localized(item, 'description')}</p></div>
       <span class="play"><svg aria-hidden="true"><use href="#play"/></svg>Play</span>
     </div>
   </a>`
@@ -47,8 +57,8 @@ function game(item) {
 
 function resources(group, title, description, items) {
   const links = items.map(item => `<li>
-    <a href="${link(item, group)}">${escape(item.title)}</a>
-    <p>${escape(item.description)}</p>
+    <a href="${link(item, group)}">${localized(item, 'title')}</a>
+    <p>${localized(item, 'description')}</p>
   </li>`).join('')
   return `<section id="${group}" class="resource" aria-labelledby="${group}-title">
     <div class="resource-head">

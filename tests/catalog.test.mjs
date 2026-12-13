@@ -38,3 +38,22 @@ test('invalid content is rejected before deployment', () => {
   assert.throws(() => render({ ...catalog, decks: [{ ...sample, url: 'javascript:void(0)' }] }))
   assert.throws(() => render({ ...catalog, decks: [{ ...sample, title: ' ' }] }))
 })
+
+test('translated catalog entries use escaped text with English as a fallback', () => {
+  const item = { title: 'Deck', description: 'Flowers', url: 'https://example.org/deck.apkg',
+    translations: { es: { title: 'Mazo', description: 'Flores <de> "verano"' }, pt: { title: 'Baralho' } } }
+  const result = render({ ...catalog, decks: [item] })
+  assert.match(result, /data-es="Mazo" data-pt="Baralho">Deck</)
+  assert.ok(result.includes('data-es="Flores &lt;de&gt; &quot;verano&quot;">Flowers<'))
+  assert.throws(() => render({ ...catalog, videos: [], decks: [{ ...item, translations: { es: { title: ' ' } } }] }))
+})
+
+test('the portal serves consent and language assets locally, including the privacy page', () => {
+  for (const page of [html, readFileSync('public/privacy.html', 'utf8')]) {
+    assert.match(page, /select data-language/)
+    assert.match(page, /data-analytics-settings/)
+    assert.ok(page.includes('assets/nihongo-language.js'))
+    assert.ok(page.includes('assets/nihongo-analytics.js'))
+    assert.ok(!page.includes('googletagmanager.com'))
+  }
+})

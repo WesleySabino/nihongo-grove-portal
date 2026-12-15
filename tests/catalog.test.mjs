@@ -15,16 +15,23 @@ test('the live catalog has its game links and no missing artwork or internal tar
   for (const [path] of files.matchAll(/assets\/[\w.\/-]+/g)) assert.ok(existsSync(`public/${path}`), path)
 })
 
-test('the video library is reachable from both the header and study materials, independently of decks', () => {
-  const item = { title: 'Trees & flowers', description: 'Practice <ten> words.', url: 'https://example.org/deck.apkg' }
-  const empty = render({ ...catalog, decks: [] })
-  assert.equal(empty.match(/Coming soon/g).length, 1)
-  assert.equal(empty.match(/href="videos.html"/g).length, 2)
-  assert.ok(!empty.includes('href="https://youtu'))
-  const single = render({ ...catalog, decks: [item] })
-  assert.ok(!single.includes('Coming soon'))
-  assert.ok(single.includes('href="https://example.org/deck.apkg">Trees &amp; flowers</a>'))
-  assert.ok(single.includes('Practice &lt;ten&gt; words.'))
+test('the header and study card link straight to the deck site without scripts', () => {
+  const destination = 'href="https://decks.nihongogrove.top/"'
+  for (const page of [html, renderLibrary(catalog.videos)]) {
+    const nav = page.match(/<nav\b[^>]*>([\s\S]+?)<\/nav>/)[1]
+    assert.ok(nav.includes(destination))
+    assert.ok(nav.includes('Anki decks'))
+  }
+  const card = html.match(/<a [^>]*id="decks"[^>]*>[\s\S]+?<\/a>/)[0]
+  assert.ok(card.includes(destination))
+  assert.ok(card.includes('assets/decks.webp'))
+  assert.ok(card.includes('Get the free deck'))
+  assert.doesNotMatch(card, /target=|download=|Coming soon/)
+})
+
+test('the video library is still reachable from the header and study materials', () => {
+  assert.equal(html.match(/href="videos.html"/g).length, 2)
+  assert.ok(!html.includes('href="https://youtu'))
 })
 
 test('invalid content is rejected before deployment', () => {
@@ -32,17 +39,18 @@ test('invalid content is rejected before deployment', () => {
   assert.throws(() => render({ ...catalog, games: [] }))
   assert.throws(() => render({ ...catalog, games: [{ ...sample, cover: '../private' }] }))
   assert.throws(() => renderLibrary([sample]))
-  assert.throws(() => render({ ...catalog, decks: [{ ...sample, url: 'javascript:void(0)' }] }))
-  assert.throws(() => render({ ...catalog, decks: [{ ...sample, title: ' ' }] }))
+  assert.throws(() => render({ games: [{ ...sample, url: 'javascript:void(0)' }] }))
+  assert.throws(() => render({ games: [{ ...sample, title: ' ' }] }))
 })
 
 test('translated catalog entries use escaped text with English as a fallback', () => {
-  const item = { title: 'Deck', description: 'Flowers', url: 'https://example.org/deck.apkg',
-    translations: { es: { title: 'Mazo', description: 'Flores <de> "verano"' }, pt: { title: 'Baralho' } } }
-  const result = render({ ...catalog, decks: [item] })
-  assert.match(result, /data-es="Mazo" data-pt="Baralho">Deck</)
-  assert.ok(result.includes('data-es="Flores &lt;de&gt; &quot;verano&quot;">Flowers<'))
-  assert.throws(() => render({ ...catalog, videos: [], decks: [{ ...item, translations: { es: { title: ' ' } } }] }))
+  const item = { ...catalog.games[0], title: 'Trees & flowers', description: 'Practice <ten> words.',
+    translations: { es: { title: 'Árboles', description: 'Flores <de> "verano"' }, pt: { title: 'Árvores' } } }
+  const result = render({ games: [item] })
+  assert.match(result, /data-es="Árboles" data-pt="Árvores">Trees &amp; flowers</)
+  assert.ok(result.includes('Practice &lt;ten&gt; words.'))
+  assert.ok(result.includes('data-es="Flores &lt;de&gt; &quot;verano&quot;">Practice &lt;ten&gt; words.<'))
+  assert.throws(() => render({ games: [{ ...item, translations: { es: { title: ' ' } } }] }))
 })
 
 test('the portal serves consent and language assets locally, including the privacy page', () => {

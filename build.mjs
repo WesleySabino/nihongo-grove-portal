@@ -56,34 +56,16 @@ function game(item) {
   </a>`
 }
 
-function decks(items) {
-  const links = items.map(item => `<li>
-    <a href="${link(item)}">${localized(item, 'title')}</a>
-    <p>${localized(item, 'description')}</p>
-  </li>`).join('')
-  return `<section id="decks" class="resource" aria-labelledby="decks-title">
-    <div class="resource-head">
-      <img src="assets/decks.webp" width="118" height="118" alt="" loading="lazy">
-      <div>
-        <h3 id="decks-title">Anki decks</h3>
-        ${links ? '' : '<p>Review Japanese words with spaced repetition.</p><span class="soon">Coming soon</span>'}
-      </div>
-    </div>
-    ${links ? `<ul>${links}</ul>` : ''}
-  </section>`
-}
-
 function layout(content, settings) {
   return readFileSync('layout.html', 'utf8')
     .replace(/{{(\w+)}}/g, (_, key) => settings[key] ?? '')
     .replace('<!-- content -->', () => content)
 }
 
-export function render({ games, decks: items }) {
+export function render({ games }) {
   if (!games.length) throw new Error('Add a game to the portal')
   const home = readFileSync('index.html', 'utf8')
     .replace('<!-- games -->', () => games.map(game).join('\n'))
-    .replace('<!-- decks -->', () => decks(items))
   return layout(home, {
     title: 'Nihongo Grove · Free Japanese learning games',
     description: 'Learn Japanese through play. Practice hiragana and katakana in Kana Rain and build your vocabulary in Kotoba Bloom. Play free in your browser.',

@@ -2,7 +2,8 @@
 
 [Visit Nihongo Grove](https://nihongogrove.top/) to play
 [Kana Rain](https://kana-rain.nihongogrove.top/),
-[Kotoba Bloom](https://kotoba-bloom.nihongogrove.top/) or
+[Kotoba Bloom](https://kotoba-bloom.nihongogrove.top/),
+[get the free Anki deck](https://decks.nihongogrove.top/) or
 [watch Japanese lessons and Shorts](https://nihongogrove.top/videos.html).
 
 This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) have independent deployments and remain on their own subdomains.
@@ -15,23 +16,13 @@ The [publish workflow](https://github.com/WesleySabino/nihongo-grove-portal/acti
 
 The `videos` array in [catalog.json](catalog.json) and matching JPEGs in `public/assets/videos/` provide an offline snapshot. You can add a custom featured description and translations to a video by ID. The channel listing determines which videos are published. A failed scheduled sync leaves the last deployment online. For a manual run or push during an outage, the workflow tries the published `videos.json` followed by the local snapshot.
 
-## Publish a deck
+## Anki decks
 
-1. Add an entry to the `decks` array in [catalog.json](catalog.json) with a `title`, a short `description` and a public HTTPS `url`. Use a public deck page or a stable download URL.
-2. Keep only published items in the file. The whole repository is public. An empty array shows “Coming soon”. Decks appear in the order you list them.
-3. Commit to `main` or merge a pull request. The workflow tests the catalog, builds the HTML and deploys to GitHub Pages.
+The Anki link in [the header](layout.html) and the illustrated card in [Study materials](index.html) open the [deck site](https://decks.nihongogrove.top/) in the current tab. The deck site handles language selection and download links. Keep the card description in sync with the deck and update its translations in [translations.js](public/translations.js).
 
-For example, replace the sample title, description and URL before publishing.
+## Add a game
 
-```json
-{
-  "title": "Garden words",
-  "description": "Review 20 words for plants and flowers.",
-  "url": "https://example.org/garden.apkg"
-}
-```
-
-To add another game, put a landscape image in `public/assets/` and add a game with those same fields plus `"cover": "game-name.webp"`. Use a lowercase filename with letters, digits and hyphens. The first two games use custom covers made from their own artwork.
+Put a landscape image in `public/assets/` and add a game to [catalog.json](catalog.json) with a `title`, a short `description`, a public HTTPS `url` and a `cover` such as `game-name.webp`. Use a lowercase filename with letters, digits and hyphens. The first two games use custom covers made from their own artwork.
 
 ## Local preview
 
@@ -55,7 +46,7 @@ node channel.mjs
 node build.mjs --channel
 ```
 
-Before publishing layout changes, check both game links on a phone and desktop, navigation by keyboard, the About dialog, the video filters, and opening and closing the player. The game links work without JavaScript.
+Before publishing layout changes, check the game and Anki links on a phone and desktop, navigation by keyboard, the About dialog, the video filters, and opening and closing the player. The game and Anki links work without JavaScript.
 
 ## Hosting and credits
 
@@ -67,7 +58,7 @@ The portal serves its artwork locally. The video library uses YouTube for playba
 
 The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The `ng_language` preference is shared with both games on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
 
-Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a deck could include this field.
+Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a vocabulary game could include this field.
 
 ```json
 "translations": {

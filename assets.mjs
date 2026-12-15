@@ -39,7 +39,5 @@ export function bundle(html) {
     })
     .replace(/<(img|source) (.*?)\b(src|srcset)="(assets\/[^"]+)"/g, (_, tag, attrs, key, path) =>
       `<${tag} ${attrs}${key}="${versioned(path)}" data-backup="${path}"`)
-    .replace('<audio preload="none" loop src="assets/garden.mp3"></audio>', () =>
-      `<audio preload="none" loop><source src="${versioned('assets/garden.mp3')}" type="audio/mpeg"><source src="assets/garden.mp3" type="audio/mpeg"></audio>`)
     .replace('</body>', () => scripts.join('\n') + '\n</body>')
 }

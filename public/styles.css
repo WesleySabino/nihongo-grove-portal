@@ -52,11 +52,8 @@ nav .compact { display: none }
 nav { gap: clamp(.8rem, 2vw, 2.1rem); font-size: 1.04rem; font-weight: 780 }
 nav a, nav button { min-height: 44px; gap: .55rem }
 nav a[aria-current], nav a:hover, .about:hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: .36rem; text-decoration-color: #de972c; text-decoration-thickness: .14em }
-#music, form button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e9f0e2; flex: none }
-#music { position: relative }
-#music:hover, form button:hover { background: #d9e9d1 }
-#music[aria-pressed=true] { color: white; background: var(--green) }
-#music[aria-pressed=true] .quiet, #music[aria-pressed=false] .playing { display: none }
+form button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e9f0e2; flex: none }
+form button:hover { background: #d9e9d1 }
 
 /* The painting flows under the title and ends at a paper edge. */
 .hero { position: relative; isolation: isolate; background: #fff7e5; overflow: hidden }

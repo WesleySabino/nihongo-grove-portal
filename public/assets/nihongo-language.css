@@ -93,7 +93,7 @@ button.language-trigger:focus-visible, .language-list button:focus-visible { out
 @media (max-width: 870px) {
   .head .language-trigger { font-size: .92rem; gap: .3rem; padding-inline: .65rem }
 }
-@media (max-width: 455px), (min-width: 741px) and (max-width: 800px) {
+@media (max-width: 365px) {
   .head .language-trigger svg:first-child { display: none }
 }
 @media (max-width: 382px) {

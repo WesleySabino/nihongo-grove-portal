@@ -1,10 +1,8 @@
-# Artwork and audio
+# Artwork and fonts
 
 The main illustration in `public/assets/grove.webp` and `grove-small.webp` uses the leaf spirit from Kotoba Bloom as a reference. The OpenAI built-in image generation tool drew the grove and the transparent sheet for `decks.webp` and `videos.webp`. The assets were converted to WebP. The two icons were separated before export.
 
 The game illustrations, droplets, characters and tile styles come from [Japanese Games](https://github.com/WesleySabino/japanese-games) under the MIT license. The backgrounds are Kana Rain’s garden and Kotoba Bloom’s spring scene. The Fraunces, Nunito and Zen Maru Gothic fonts retain their SIL Open Font License notices in `public/assets/fonts/`.
-
-The optional background music in `garden.mp3` is a 53-second loop of [Kana Rain's menu music](https://github.com/WesleySabino/japanese-games/blob/main/01-kana-rain/music/PROVENANCE.md) under CC0-1.0. It was rendered with the game's synthesizer, adjusted in volume and encoded as MP3. See `public/assets/LICENSE-MUSIC.txt`.
 
 The video thumbnails come from the [Nihongo Grove YouTube channel](https://www.youtube.com/@NihongoGrove). The initial thumbnail in `public/assets/videos/` accompanies [Stop Memorizing Japanese Grammar (Start Here!)](https://www.youtube.com/watch?v=EniWxmikcfU).
 

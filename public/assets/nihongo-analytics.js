@@ -11,7 +11,7 @@
   const app = APPS[location.hostname] || (Object.values(APPS).includes(script?.dataset.app) ? script.dataset.app : 'hub');
   const production = Object.hasOwn(APPS, location.hostname) && location.protocol === 'https:';
   const routes = {
-    hub: { '/': 'Nihongo Grove', '/privacy.html': 'Nihongo Grove | Privacy' },
+    hub: { '/': 'Nihongo Grove', '/videos.html': 'Nihongo Grove | Videos', '/privacy.html': 'Nihongo Grove | Privacy' },
     bloom: { '/': 'Kotoba Bloom', '/privacy.html': 'Kotoba Bloom | Privacy' },
     rain: { '/': 'Kana Rain', '/about.html': 'Kana Rain | About', '/art.html': 'Kana Rain | Artwork', '/privacy.html': 'Kana Rain | Privacy' },
     core: { '/': 'Japanese Core', '/practice': 'Japanese Core | Practice', '/progress': 'Japanese Core | Progress', '/settings': 'Japanese Core | Settings', '/privacy.html': 'Japanese Core | Privacy' }

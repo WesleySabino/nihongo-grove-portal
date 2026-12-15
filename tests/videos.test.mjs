@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { renderLibrary } from '../build.mjs'
+import { channelId, uploads } from '../channel.mjs'
+
+const { videos } = JSON.parse(readFileSync('catalog.json', 'utf8'))
+const lesson = videos[0]
+const short = { id: 'testShort-1', format: 'short', title: '橋 & 箸 <はし>', duration: 80 }
+
+test('the offline library includes the channel lesson, a local poster and a no-script watch URL', () => {
+  const html = renderLibrary(videos)
+  assert.ok(html.includes('href="https://www.youtube.com/@NihongoGrove"'))
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=EniWxmikcfU"'))
+  assert.ok(html.includes('>7:20</span>'))
+  assert.ok(!html.includes('<iframe'))
+  for (const { id } of videos) {
+    assert.ok(html.includes(`src="assets/videos/${id}.jpg"`))
+    assert.equal(readFileSync(`public/assets/videos/${id}.jpg`).readUInt16BE(), 0xffd8)
+  }
+})
+
+test('Shorts and lessons have separate shelves, including when the channel has only Shorts', () => {
+  const older = { ...lesson, id: 'abcde_fghij', duration: 3662 }
+  const html = renderLibrary([short, lesson, older])
+  assert.equal(html.match(/data-video="/g).length, 3)
+  assert.match(html, /data-shelf="short"/)
+  assert.ok(html.includes('href="https://www.youtube.com/shorts/testShort-1"'))
+  assert.ok(html.includes('橋 &amp; 箸 &lt;はし&gt;'))
+  assert.ok(html.includes('>1:20</span>'))
+  assert.ok(html.includes('>1:01:02</span>'))
+  assert.ok(!renderLibrary([{ ...short, duration: null }]).includes('class="duration"'))
+})
+
+test('invalid, duplicate, malformed and empty video entries cannot be published', () => {
+  for (const invalid of [{ id: '../bad/path' }, { format: 'custom' }, { title: ' ' }, { duration: -1 }]) {
+    assert.throws(() => renderLibrary([{ ...lesson, ...invalid }]))
+  }
+  assert.throws(() => renderLibrary([]))
+  assert.throws(() => renderLibrary([lesson, lesson]))
+})
+
+test('full channel sync keeps older uploads, identifies Shorts by tab and preserves translations', () => {
+  const entry = {
+    playlist_channel_id: channelId,
+    playlist_webpage_url: 'https://www.youtube.com/@NihongoGrove/videos',
+    id: lesson.id, title: 'Updated title', duration: 25
+  }
+  const batch = Array.from({ length: 52 }, (_, index) => ({ ...entry, id: String(index).padStart(11, '0') }))
+  const clip = { ...entry, id: short.id, duration: null, playlist_webpage_url: 'https://www.youtube.com/@NihongoGrove/shorts' }
+  const result = uploads([entry, ...batch, clip, clip,
+    { ...entry, id: 'upcoming001', live_status: 'is_upcoming' },
+    { ...entry, id: 'hidden00001', availability: 'private' }], videos)
+  assert.equal(result.length, 54)
+  assert.equal(result[0].format, 'lesson')
+  assert.equal(result[0].title, entry.title)
+  assert.deepEqual(result[0].translations, lesson.translations)
+  assert.equal(result.at(-1).format, 'short')
+  assert.equal(result.at(-1).duration, null)
+  assert.equal(renderLibrary(result).match(/data-video="/g).length, 54)
+  assert.throws(() => uploads([{ ...entry, playlist_channel_id: 'other' }]))
+  assert.throws(() => uploads([]))
+})

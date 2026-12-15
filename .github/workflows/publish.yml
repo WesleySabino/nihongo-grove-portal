@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '27 */3 * * *'
 
 permissions:
   contents: read
@@ -14,7 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.channel.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,12 +28,24 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: node --test
-      - run: node build.mjs
-      - uses: actions/upload-pages-artifact@v4
+      - run: python3 -m pip install --only-binary=:all: --no-deps --require-hashes -r youtube-requirements.txt
+      - id: channel
+        run: node channel.mjs
+      - uses: actions/cache@v5
+        if: steps.channel.outputs.publish == 'true'
+        with:
+          path: .channel/posters
+          key: posters-v1-${{ hashFiles('.channel/videos.json') }}
+          restore-keys: posters-v1-
+      - if: steps.channel.outputs.publish == 'true'
+        run: node build.mjs --channel
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.channel.outputs.publish == 'true'
         with:
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -40,4 +56,4 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

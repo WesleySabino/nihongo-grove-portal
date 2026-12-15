@@ -6,6 +6,8 @@ The game illustrations, droplets, characters and tile styles come from [Japanese
 
 The optional background music in `garden.mp3` is a 53-second loop of [Kana Rain's menu music](https://github.com/WesleySabino/japanese-games/blob/main/01-kana-rain/music/PROVENANCE.md) under CC0-1.0. It was rendered with the game's synthesizer, adjusted in volume and encoded as MP3. See `public/assets/LICENSE-MUSIC.txt`.
 
+The video thumbnails come from the [Nihongo Grove YouTube channel](https://www.youtube.com/@NihongoGrove). The initial thumbnail in `public/assets/videos/` accompanies [Stop Memorizing Japanese Grammar (Start Here!)](https://www.youtube.com/watch?v=EniWxmikcfU).
+
 ## Grove prompt
 
 Use case: illustration-story. Create the actual panoramic landscape illustration asset for a premium Japanese learning game's homepage. One full-bleed, ultra-wide horizontal composition 3:1, 3072 by 1024. NO letters, no typography, no interface, no label or text. The reference picture shows the exact main character to feature in a new pose in this illustration.

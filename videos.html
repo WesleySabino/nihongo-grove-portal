@@ -1,0 +1,50 @@
+  <main class="library">
+    <section class="hero" aria-labelledby="videos-title">
+      <picture>
+        <img src="assets/grove-small.webp" width="1296" height="432" fetchpriority="high" alt="">
+      </picture>
+      <div class="wrap">
+        <div class="intro">
+          <h1 id="videos-title">Video library</h1>
+          <p>Learn Japanese grammar with Aoba in full lessons and Shorts.</p>
+        </div>
+      </div>
+      <svg class="wave" viewBox="0 0 1400 50" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0,22C180,46 298,36 470,24S786,5 970,22s310,19 430-10v38H0Z"/>
+      </svg>
+    </section>
+    <div class="wrap content" id="library">
+      <div class="library-tools">
+        <div role="group" aria-label="Filter videos" class="filters" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="lesson" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#screen"/></svg>Full lessons</button>
+          <button type="button" data-filter="short" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#short"/></svg>Shorts</button>
+        </div>
+        <a class="channel" href="https://www.youtube.com/@NihongoGrove" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="#e5231a"/><path fill="#fff" d="m11 5 8 5-8 5Z"/></svg>
+          @NihongoGrove<svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+        </a>
+      </div>
+      <!-- videos -->
+      <div class="empty" hidden role="status">
+        <img src="assets/videos.webp" alt="" width="115" height="115">
+        <h2>No Shorts yet</h2>
+        <p>Aoba’s Shorts will appear here as soon as they’re published.</p>
+        <button type="button" class="browse">View full lessons<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </main>
+  <dialog id="watch" aria-labelledby="watch-title">
+    <form method="dialog">
+      <h2 id="watch-title"></h2>
+      <button aria-label="Close player" autofocus><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+    <div class="player"></div>
+    <div class="watch-controls">
+      <a target="_blank" rel="noopener noreferrer">Watch on YouTube<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      <div>
+        <button type="button" data-step="-1" aria-label="Previous video"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button type="button" data-step="1" aria-label="Next video"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </dialog>

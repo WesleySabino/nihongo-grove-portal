@@ -48,9 +48,10 @@ header { position: relative; z-index: 1; background: var(--paper); box-shadow: 0
 .head { min-height: 5rem; gap: clamp(1rem, 3vw, 2.8rem) }
 .brand { font-size: 1.62rem; font-weight: 680; gap: .64rem; white-space: nowrap; margin-right: auto }
 .brand img { height: auto }
-nav { gap: clamp(1rem, 2.6vw, 2.5rem); font-size: 1.04rem; font-weight: 780 }
+nav .compact { display: none }
+nav { gap: clamp(.8rem, 2vw, 2.1rem); font-size: 1.04rem; font-weight: 780 }
 nav a, nav button { min-height: 44px; gap: .55rem }
-nav a:hover, .about:hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: .36rem; text-decoration-color: #de972c; text-decoration-thickness: .14em }
+nav a[aria-current], nav a:hover, .about:hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: .36rem; text-decoration-color: #de972c; text-decoration-thickness: .14em }
 #music, form button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e9f0e2; flex: none }
 #music { position: relative }
 #music:hover, form button:hover { background: #d9e9d1 }
@@ -87,7 +88,7 @@ h2 svg:last-child { transform: scaleX(-1) }
   box-shadow: 0 1px 1px #5044250b, 0 6px 20px #5b481311, 0 0 0 1px #73551b20;
   transition: transform .24s, box-shadow .24s;
 }
-.cover { position: relative; overflow: hidden; display: block; aspect-ratio: 2.58; background-size: cover; background-position: center; container-type: inline-size }
+.cover { position: relative; overflow: hidden; display: block; aspect-ratio: 2.58; isolation: isolate; container-type: inline-size }
 .cover img { width: 100%; height: 100%; object-fit: cover }
 .details { display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: 1.2rem; padding: 1.4rem 1.65rem 1.55rem; flex: 1 }
 h3 { font-size: clamp(1.6rem, 2.15vw, 1.92rem); font-weight: 640; letter-spacing: -.028em }
@@ -98,10 +99,13 @@ h3 { font-size: clamp(1.6rem, 2.15vw, 1.92rem); font-weight: 640; letter-spacing
   background: var(--green); padding: .92rem 1.45rem; box-shadow: 0 3px #174e34; transition: background .2s;
 }
 .play svg { width: .9em; height: .9em }
-.rain { background-image: linear-gradient(135deg,#004b6b15,#437aac0f),url(assets/rain.webp); background-position: 50% 63%; background-color: #173b42 }
-.bloom { background-image: url(assets/bloom.webp); background-position: 50% 40%; background-color: #ffd5ba }
-.rain img, .bloom img { position: absolute; width: auto; height: 66%; right: 9%; bottom: 6%; object-fit: contain; filter: drop-shadow(0 5px 3px #0c271646); transition: transform .35s }
-.bloom img { height: 84%; right: 11%; bottom: 5% }
+.scene { position: absolute; inset: 0; z-index: -1 }
+.rain { background: #173b42 }
+.rain .scene { object-position: 50% 63% }
+.bloom { background: #ffd5ba }
+.bloom .scene { object-position: 50% 40% }
+.rain .character, .bloom .character { position: absolute; width: auto; height: 66%; right: 9%; bottom: 6%; object-fit: contain; filter: drop-shadow(0 5px 3px #0c271646); transition: transform .35s }
+.bloom .character { height: 84%; right: 11%; bottom: 5% }
 .drop, .tile { position: absolute; display: grid; place-items: center; font: 700 7.1cqw/1 Zen, sans-serif; transition: translate .4s }
 .drop {
   width: 15%; aspect-ratio: 4 / 5; padding-top: 3.6%; background: url(assets/drop.webp) center/contain no-repeat;
@@ -120,7 +124,7 @@ h3 { font-size: clamp(1.6rem, 2.15vw, 1.92rem); font-weight: 640; letter-spacing
 @media (hover:hover) {
   .game:hover { transform: translateY(-4px); box-shadow: 0 10px 25px #59370e20, 0 0 0 1px #73551b2f }
   .game:hover .play { background: #145939 }
-  .game:hover .rain img, .game:hover .bloom img { transform: translateY(-4%) rotate(3deg) }
+  .game:hover .rain .character, .game:hover .bloom .character { transform: translateY(-4%) rotate(3deg) }
   .game:hover .drop { translate: 0 12% }
   .game:hover .tile:nth-child(2) { translate: 0 -9% }
 }
@@ -128,7 +132,11 @@ h3 { font-size: clamp(1.6rem, 2.15vw, 1.92rem); font-weight: 640; letter-spacing
 /* Resources and support */
 #study { margin-top: 4rem }
 .resource { padding: 1.5rem; border-radius: var(--radius); --accent: #28675c; background: #edf5eb }
-#videos { background: #fff0df; --accent: #87442c }
+#videos { background: #fff0df; --accent: #963e26; transition: transform .24s, background .24s }
+#videos:hover { background: #ffe9d2; transform: translateY(-3px) }
+.browse { display: inline-flex; gap: .4rem; align-items: center; margin-top: .75rem; color: var(--accent, var(--green)); font-weight: 850 }
+.browse .icon { width: 1.15rem; height: 1.15rem; stroke-width: 2.4; transition: transform .2s }
+#videos:hover .icon, .browse:hover .icon { transform: translateX(.25rem) }
 .resource-head { display: flex; align-items: center; gap: 1.2rem }
 .resource-head img { width: 26%; height: auto }
 .resource h3 { font-size: 1.65rem }
@@ -192,7 +200,7 @@ body:has(dialog[open]) { overflow: hidden }
   .hero::after { background: linear-gradient(90deg,#fff8e8 4%, #fff8e8af 44%,transparent 64%) }
   .details { position: relative; align-items: start; padding: 1.2rem 1.1rem }
   .details h3 { min-height: 2.5rem; display: flex; align-items: center; width: calc(100% - 5rem) }
-  .play { position: absolute; top: 1.12rem; right: 1rem; font-size: 1rem; padding: .72rem 1rem; gap: .35rem }
+  .game .play { position: absolute; top: 1.12rem; right: 1rem; font-size: 1rem; padding: .72rem 1rem; gap: .35rem }
   .resource-head { gap: .8rem }
   .resource h3 { font-size: 1.48rem }
   .resource { padding: 1.1rem .9rem }
@@ -217,8 +225,8 @@ body:has(dialog[open]) { overflow: hidden }
   #games { margin-top: .95rem }
   h2 { margin-bottom: 1.1rem; font-size: clamp(1.6rem, 7.1vw, 2.05rem) }
   .cover { aspect-ratio: 2.24 }
-  .rain img, .bloom img { max-width: 39%; height: auto; max-height: 85% }
-  .rain img { height: 66% }
+  .rain .character, .bloom .character { max-width: 39%; height: auto; max-height: 85% }
+  .rain .character { height: 66% }
   .details { padding: 1.05rem 1.15rem 1.3rem }
   .details p { margin-top: .6rem }
   #study { margin-top: 2.5rem }
@@ -251,7 +259,11 @@ body:has(dialog[open]) { overflow: hidden }
 footer .wrap { flex-wrap: wrap }
 footer button:hover { text-decoration: underline; text-underline-offset: .3rem }
 :root:not(:lang(en)) h1 { font-size: min(4.65vw, 4.1rem) }
-@media (min-width:741px) and (max-width:1030px) {
+@media (max-width:1100px) {
+  nav .wide { display: none }
+  nav .compact { display: inline }
+}
+@media (min-width:741px) and (max-width:1100px) {
   .head { gap: 1.25vw }
   nav { gap: 1.6vw; font-size: .94rem }
   nav a { gap: .3rem }
@@ -266,11 +278,13 @@ footer button:hover { text-decoration: underline; text-underline-offset: .3rem }
   nav { gap: .25rem; font-size: clamp(.85rem, 3.97vw, .98rem) }
   footer .wrap { gap: .85rem 1.25rem }
 }
+@media (max-width:500px) {
+  nav .icon { display: none }
+}
 @media (max-width:410px) {
   .head .brand { font-size: 5.1vw; gap: .32rem }
   .head .brand img { width: 9.3vw }
   .language { padding: 0 .55rem; font-size: .9rem }
-  nav .icon { display: none }
 }
 @media (max-width:342px) {
   .language .icon { display: none }

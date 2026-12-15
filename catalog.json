@@ -30,5 +30,21 @@
     }
   ],
   "decks": [],
-  "videos": []
+  "videos": [
+    {
+      "id": "EniWxmikcfU",
+      "title": "Stop Memorizing Japanese Grammar (Start Here!)",
+      "format": "lesson",
+      "duration": 440,
+      "description": "Join Aoba for a first look at the Yokubi grammar guide and learn how to get more out of everyday Japanese.",
+      "translations": {
+        "es": {
+          "description": "Descubre la guía de gramática Yokubi con Aoba y aprende a sacarle más partido al japonés de todos los días."
+        },
+        "pt": {
+          "description": "Conheça o guia de gramática Yokubi com a Aoba e aprenda a aproveitar melhor o japonês do dia a dia."
+        }
+      }
+    }
+  ]
 }

@@ -65,7 +65,7 @@ The portal serves its artwork and music locally. Music starts on request. The vi
 
 ## Language and optional analytics
 
-The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header picker lets visitors override this choice or return to the device setting. The `ng_language` preference is shared with both games on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
+The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The `ng_language` preference is shared with both games on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
 
 Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a deck could include this field.
 

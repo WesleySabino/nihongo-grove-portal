@@ -18,7 +18,8 @@ test('the packaged site has independent, byte-identical recovery paths and rejec
     const html = file(path).toString()
     assert.ok(!html.includes('<script defer src='))
     assert.ok(!html.includes('rel="stylesheet"'))
-    assert.ok(html.includes('window.NihongoLanguage'))
+    assert.ok(html.includes(file('assets/nihongo-language.js').toString()), path)
+    assert.ok(html.includes(file('assets/nihongo-language.css').toString()), path)
     if (path === 'privacy.html') continue
     assert.ok(html.indexOf("addEventListener('error'") < html.indexOf('<img '))
     assert.match(html, /url\(data:image\/webp;base64,/)

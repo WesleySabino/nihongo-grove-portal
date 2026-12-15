@@ -1,5 +1,4 @@
 const { t } = window.NihongoLanguage
-document.querySelector('.language').hidden = false
 document.querySelector('[data-analytics-settings]').hidden = false
 const catalog = [...document.querySelectorAll('[data-catalog]')].map(node => [node, node.textContent])
 function translateCatalog() {

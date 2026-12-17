@@ -36,6 +36,7 @@ window.NihongoLanguage.bind({
   "No Shorts yet": ["Aún no hay Shorts","Ainda não há Shorts"],
   "Aoba’s Shorts will appear here as soon as they’re published.": ["Los Shorts de Aoba aparecerán aquí cuando se publiquen.","Os Shorts da Aoba vão aparecer aqui assim que forem publicados."],
   "View full lessons": ["Ver clases completas","Ver aulas completas"],
+  "Follow on X": ["Síguenos en X","Siga no X"],
   "Game source": ["Código de los juegos","Código dos jogos"],
   "Credits": ["Créditos","Créditos"],
   "Close": ["Cerrar","Fechar"],

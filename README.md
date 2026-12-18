@@ -3,11 +3,11 @@
 [Visit Nihongo Grove](https://nihongogrove.top/) to play
 [Kana Rain](https://kana-rain.nihongogrove.top/),
 [Kotoba Bloom](https://kotoba-bloom.nihongogrove.top/),
-[Midnight Yatai](https://wesleysabino.github.io/midnight-yatai-pages/),
+[Midnight Yatai](https://midnight-yatai.nihongogrove.top/),
 [get the free Anki deck](https://decks.nihongogrove.top/) or
 [watch Japanese lessons and Shorts](https://nihongogrove.top/videos.html).
 
-This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) deploy independently. Midnight Yatai currently runs on GitHub Pages.
+This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) deploy independently. Midnight Yatai runs on its own subdomain at `midnight-yatai.nihongogrove.top`.
 
 ## Video library
 
@@ -57,7 +57,7 @@ The portal serves its artwork locally. The video library uses YouTube for playba
 
 ## Language and optional analytics
 
-The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The portal shares the `ng_language` preference with Kana Rain and Kotoba Bloom on HTTPS for one year. If cookies are unavailable, the picker tries local storage. Midnight Yatai saves its language separately in local storage on GitHub Pages. The language choice is independent of analytics.
+The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The portal shares the `ng_language` preference with Kana Rain, Kotoba Bloom and Midnight Yatai on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
 
 Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a vocabulary game could include this field.
 

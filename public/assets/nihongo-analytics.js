@@ -8,7 +8,7 @@
   const DOMAIN = 'nihongogrove.top';
   const APPS = { 'nihongogrove.top': 'hub', 'kana.nihongogrove.top': 'core', 'kana-rain.nihongogrove.top': 'rain', 'kotoba-bloom.nihongogrove.top': 'bloom' };
   // Midnight Yatai is a portal link destination only. It does not run analytics.
-  const YATAI_URL = 'https://wesleysabino.github.io/midnight-yatai-pages/';
+  const YATAI_URL = 'https://midnight-yatai.nihongogrove.top/';
   const script = document.currentScript;
   const app = APPS[location.hostname] || (Object.values(APPS).includes(script?.dataset.app) ? script.dataset.app : 'hub');
   const production = Object.hasOwn(APPS, location.hostname) && location.protocol === 'https:';

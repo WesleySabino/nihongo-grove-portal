@@ -8,7 +8,7 @@ const catalog = JSON.parse(readFileSync('catalog.json', 'utf8'))
 const html = render(catalog)
 
 test('the live catalog has its game links and no missing artwork or internal targets', () => {
-  for (const domain of ['kana-rain', 'kotoba-bloom']) {
+  for (const domain of ['kana-rain', 'kotoba-bloom', 'midnight-yatai']) {
     assert.ok(html.includes(`href="https://${domain}.nihongogrove.top/"`))
   }
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`))
@@ -17,7 +17,7 @@ test('the live catalog has its game links and no missing artwork or internal tar
 })
 
 test('Midnight Yatai has a direct play link, local artwork and translated copy', () => {
-  const url = 'https://wesleysabino.github.io/midnight-yatai-pages/'
+  const url = 'https://midnight-yatai.nihongogrove.top/'
   const game = catalog.games.find(item => item.url === url)
   const cards = html.match(/<a class="game" [^>]+>[\s\S]+?<\/a>/g).filter(card => card.includes(url))
   assert.equal(cards.length, 1)
@@ -31,7 +31,7 @@ test('Midnight Yatai has a direct play link, local artwork and translated copy',
     assert.ok(card.includes(`data-${code}="${text}"`))
   }
   assert.ok(readFileSync('public/privacy.html', 'utf8').includes(`href="${url}"`))
-  assert.ok(!readFileSync('public/assets/nihongo-language.js', 'utf8').includes('github.io'))
+  assert.ok(readFileSync('public/assets/nihongo-language.js', 'utf8').includes(new URL(url).hostname))
 })
 
 test('the portal only counts the exact Midnight Yatai link after opt-in', () => {
@@ -48,7 +48,7 @@ test('the portal only counts the exact Midnight Yatai link after opt-in', () => 
     runInNewContext(script, { window, document, navigator: {}, URL, location: new URL('https://nihongogrove.top/') })
     const follow = href => click({ target: { closest: () => ({ href }) } })
     const opens = () => window.dataLayer.filter(entry => entry[1] === 'app_open').map(entry => entry[2].target_app)
-    for (const other of [url + '?test', url + '#test', url + 'other/', new URL('/', url).href, url.replace('https:', 'http:')]) {
+    for (const other of [url + '?test', url + '#test', url + 'other/', 'https://wesleysabino.github.io/midnight-yatai-pages/', url.replace('https:', 'http:')]) {
       follow(other)
     }
     assert.deepEqual(opens(), [])

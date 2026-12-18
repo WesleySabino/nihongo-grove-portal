@@ -1,10 +1,11 @@
-// Shared by the three independently hosted sites. Only a manual choice is saved.
+// Shared by the Nihongo Grove sites. Only a manual choice is saved.
 (() => {
   'use strict';
   const names = { en: 'English', es: 'Español', pt: 'Português' };
   const key = 'ng_language';
   const shared = location.protocol === 'https:' && [
-    'nihongogrove.top', 'kana-rain.nihongogrove.top', 'kotoba-bloom.nihongogrove.top'
+    'nihongogrove.top', 'kana-rain.nihongogrove.top', 'kotoba-bloom.nihongogrove.top',
+    'midnight-yatai.nihongogrove.top'
   ].includes(location.hostname);
   const supported = code => Object.hasOwn(names, code);
   function device() {

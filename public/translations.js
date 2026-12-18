@@ -1,6 +1,6 @@
 window.NihongoLanguage.bind({
   "Nihongo Grove · Free Japanese learning games": ["Nihongo Grove · Juegos gratis para aprender japonés","Nihongo Grove · Jogos grátis para aprender japonês"],
-  "Learn Japanese through play. Practice hiragana and katakana in Kana Rain and build your vocabulary in Kotoba Bloom. Play free in your browser.": ["Aprende japonés jugando. Practica hiragana y katakana con Kana Rain y amplía tu vocabulario con Kotoba Bloom. Juega gratis en tu navegador.","Aprenda japonês jogando. Pratique hiragana e katakana com Kana Rain e amplie seu vocabulário com Kotoba Bloom. Jogue grátis no navegador."],
+  "Practice kana in Kana Rain, build words in Kotoba Bloom and take orders in Japanese at Midnight Yatai. Play free in your browser.": ["Practica kana en Kana Rain, forma palabras en Kotoba Bloom y toma pedidos en japonés en Midnight Yatai. Juega gratis en tu navegador.","Pratique kana em Kana Rain, forme palavras em Kotoba Bloom e anote pedidos em japonês em Midnight Yatai. Jogue grátis no navegador."],
   "Skip to games": ["Ir a los juegos","Ir para os jogos"],
   "Main": ["Principal","Principal"],
   "Games": ["Juegos","Jogos"],
@@ -10,7 +10,7 @@ window.NihongoLanguage.bind({
   "Learn Japanese": ["Aprende japonés","Aprenda japonês"],
   "through": ["mientras","enquanto"],
   "play.": ["juegas.","joga."],
-  "Practice kana and learn new words with free games in your browser.": ["Practica kana y aprende palabras nuevas con juegos gratuitos en tu navegador.","Pratique kana e aprenda novas palavras com jogos grátis no navegador."],
+  "Read kana, build words and take orders in Japanese. Play free in your browser.": ["Lee kana, forma palabras y toma pedidos en japonés. Juega gratis en tu navegador.","Leia kana, forme palavras e atenda pedidos em japonês. Jogue grátis no navegador."],
   "Play": ["Jugar","Jogar"],
   "Play {0}": ["Jugar a {0}","Jogar {0}"],
   "Anki decks": ["Mazos de Anki","Baralhos do Anki"],
@@ -42,6 +42,6 @@ window.NihongoLanguage.bind({
   "Close": ["Cerrar","Fechar"],
   "About Nihongo Grove": ["Acerca de Nihongo Grove","Sobre o Nihongo Grove"],
   "Nihongo Grove is a collection of free games and study materials for people learning Japanese.": ["Nihongo Grove reúne juegos gratuitos y material de estudio para quienes aprenden japonés.","O Nihongo Grove reúne jogos gratuitos e materiais de estudo para quem aprende japonês."],
-  "gettingStarted": ["¿Estás empezando con los kana? Practica la lectura de los caracteres en <strong>Kana Rain</strong>. Cuando conozcas algunos hiragana, forma palabras en <strong>Kotoba Bloom</strong>.","Começando a aprender kana? Pratique a leitura dos caracteres em <strong>Kana Rain</strong>. Quando já conhecer alguns hiragana, forme palavras em <strong>Kotoba Bloom</strong>."],
-  "Both games work with touch or a keyboard. Your progress stays in this browser on this device. No account is needed.": ["Puedes jugar con la pantalla táctil o el teclado. Tu progreso se guarda en este navegador y dispositivo. No necesitas una cuenta.","Os dois jogos funcionam com toque ou teclado. Seu progresso fica neste navegador e dispositivo. Você não precisa de uma conta."]
+  "gettingStarted": ["¿Estás empezando con los kana? Practica la lectura de los caracteres en <strong>Kana Rain</strong>. Forma palabras con hiragana en <strong>Kotoba Bloom</strong>. Para entrenar el oído, toma pedidos en el puesto de comida de <strong>Midnight Yatai</strong>.","Começando a aprender kana? Pratique a leitura dos caracteres em <strong>Kana Rain</strong>. Forme palavras com hiragana em <strong>Kotoba Bloom</strong>. Para treinar o ouvido, atenda os pedidos na barraca de comida de <strong>Midnight Yatai</strong>."],
+  "All games work with touch or a keyboard. Your progress stays in this browser on this device. No account is needed.": ["Puedes jugar con la pantalla táctil o el teclado. Tu progreso se guarda en este navegador y dispositivo. No necesitas una cuenta.","Todos os jogos funcionam com toque ou teclado. Seu progresso fica neste navegador e dispositivo. Você não precisa de uma conta."]
 })

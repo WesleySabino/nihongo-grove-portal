@@ -27,6 +27,20 @@
           "description": "Troque uma peça de hiragana por vez para transformar uma palavra em outra."
         }
       }
+    },
+    {
+      "title": "Midnight Yatai",
+      "description": "Listen to orders in Japanese and serve the right number of portions.",
+      "url": "https://wesleysabino.github.io/midnight-yatai-pages/",
+      "cover": "yatai.webp",
+      "translations": {
+        "es": {
+          "description": "Escucha los pedidos en japonés y sirve la cantidad correcta de porciones."
+        },
+        "pt": {
+          "description": "Ouça os pedidos em japonês e sirva a quantidade certa de porções."
+        }
+      }
     }
   ],
   "videos": [

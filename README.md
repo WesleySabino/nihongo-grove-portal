@@ -3,10 +3,11 @@
 [Visit Nihongo Grove](https://nihongogrove.top/) to play
 [Kana Rain](https://kana-rain.nihongogrove.top/),
 [Kotoba Bloom](https://kotoba-bloom.nihongogrove.top/),
+[Midnight Yatai](https://wesleysabino.github.io/midnight-yatai-pages/),
 [get the free Anki deck](https://decks.nihongogrove.top/) or
 [watch Japanese lessons and Shorts](https://nihongogrove.top/videos.html).
 
-This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) have independent deployments and remain on their own subdomains.
+This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) deploy independently. Midnight Yatai currently runs on GitHub Pages.
 
 ## Video library
 
@@ -22,7 +23,7 @@ The Anki link in [the header](layout.html) and the illustrated card in [Study ma
 
 ## Add a game
 
-Put a landscape image in `public/assets/` and add a game to [catalog.json](catalog.json) with a `title`, a short `description`, a public HTTPS `url` and a `cover` such as `game-name.webp`. Use a lowercase filename with letters, digits and hyphens. The first two games use custom covers made from their own artwork.
+Put a landscape image in `public/assets/` and add a game to [catalog.json](catalog.json) with a `title`, a short `description`, a public HTTPS `url` and a `cover` such as `yatai.webp`. Use a lowercase filename with letters, digits and hyphens. Covers are cropped to a 2.24:1 aspect ratio. Kana Rain and Kotoba Bloom use layered covers made from their own artwork.
 
 ## Local preview
 
@@ -56,7 +57,7 @@ The portal serves its artwork locally. The video library uses YouTube for playba
 
 ## Language and optional analytics
 
-The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The `ng_language` preference is shared with both games on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
+The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The portal shares the `ng_language` preference with Kana Rain and Kotoba Bloom on HTTPS for one year. If cookies are unavailable, the picker tries local storage. Midnight Yatai saves its language separately in local storage on GitHub Pages. The language choice is independent of analytics.
 
 Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a vocabulary game could include this field.
 
@@ -67,7 +68,7 @@ Catalog items can have optional `translations` for each title and description. M
 }
 ```
 
-The existing Nihongo Grove GA4 property `G-F69S8JDW5M` receives page views and `app_open` events for allowlisted game links after opt-in. The footer reopens preferences. Local previews, Do Not Track and Global Privacy Control keep measurement off. See the [privacy notice](public/privacy.html).
+The existing Nihongo Grove GA4 property `G-F69S8JDW5M` receives page views and `app_open` events for allowlisted game links after opt-in. The portal checks the exact Midnight Yatai URL from the catalog against `YATAI_URL` in [the analytics script](public/assets/nihongo-analytics.js). Update both when the address changes. The game itself runs without analytics. The footer reopens preferences. Local previews, Do Not Track and Global Privacy Control keep measurement off. See the [privacy notice](public/privacy.html).
 
 The privacy page, language picker and analytics code are served locally. Keep shared changes in sync with the [games repository](https://github.com/WesleySabino/japanese-games). The portal also covers video playback in its privacy notice.
 

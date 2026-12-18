@@ -7,6 +7,8 @@
   const MAX_AGE = 60 * 60 * 24 * 180;
   const DOMAIN = 'nihongogrove.top';
   const APPS = { 'nihongogrove.top': 'hub', 'kana.nihongogrove.top': 'core', 'kana-rain.nihongogrove.top': 'rain', 'kotoba-bloom.nihongogrove.top': 'bloom' };
+  // Midnight Yatai is a portal link destination only. It does not run analytics.
+  const YATAI_URL = 'https://wesleysabino.github.io/midnight-yatai-pages/';
   const script = document.currentScript;
   const app = APPS[location.hostname] || (Object.values(APPS).includes(script?.dataset.app) ? script.dataset.app : 'hub');
   const production = Object.hasOwn(APPS, location.hostname) && location.protocol === 'https:';
@@ -19,7 +21,7 @@
   const modes = app === 'bloom' ? ['story', 'practice', 'secret'] : app === 'rain' ? ['hira', 'kata', 'journey', 'review'] : ['reading', 'listening', 'writing', 'spaced_review'];
   const completionReasons = app === 'bloom' ? ['completed'] : app === 'rain' ? ['timer_elapsed', 'hearts_lost', 'manual_finish', 'completed'] : ['timer_elapsed', 'hearts_lost', 'manual_finish', 'completed', 'practice_set_complete'];
   const schemas = {
-    app_open: { target_app: ['core', 'rain', 'bloom'] },
+    app_open: { target_app: ['core', 'rain', 'bloom', 'yatai'] },
     practice_start: { practice_mode: modes },
     practice_complete: { practice_mode: modes, completion_reason: completionReasons }
   };
@@ -252,7 +254,8 @@
     if (!anchor) return;
     try {
       const target = new URL(anchor.href);
-      if (target.protocol === 'https:' && Object.hasOwn(APPS, target.hostname) && APPS[target.hostname] !== 'hub') track('app_open', { target_app: APPS[target.hostname] });
+      if (target.href === YATAI_URL) track('app_open', { target_app: 'yatai' });
+      else if (target.protocol === 'https:' && Object.hasOwn(APPS, target.hostname) && APPS[target.hostname] !== 'hub') track('app_open', { target_app: APPS[target.hostname] });
     } catch (_) { /* Ignore malformed links. */ }
   });
 }());

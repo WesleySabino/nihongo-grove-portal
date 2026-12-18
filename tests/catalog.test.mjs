@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { render, renderLibrary } from '../build.mjs'
 
 const catalog = JSON.parse(readFileSync('catalog.json', 'utf8'))
@@ -13,6 +14,47 @@ test('the live catalog has its game links and no missing artwork or internal tar
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`))
   const files = html + readFileSync('public/styles.css', 'utf8')
   for (const [path] of files.matchAll(/assets\/[\w.\/-]+/g)) assert.ok(existsSync(`public/${path}`), path)
+})
+
+test('Midnight Yatai has a direct play link, local artwork and translated copy', () => {
+  const url = 'https://wesleysabino.github.io/midnight-yatai-pages/'
+  const game = catalog.games.find(item => item.url === url)
+  const cards = html.match(/<a class="game" [^>]+>[\s\S]+?<\/a>/g).filter(card => card.includes(url))
+  assert.equal(cards.length, 1)
+  const [card] = cards
+  assert.ok(card.includes('aria-label="Play Midnight Yatai"'))
+  assert.ok(card.includes('src="assets/yatai.webp"'))
+  assert.ok(card.includes(game.description))
+  for (const code of ['es', 'pt']) {
+    const text = game.translations[code].description
+    assert.notEqual(text, game.description)
+    assert.ok(card.includes(`data-${code}="${text}"`))
+  }
+  assert.ok(readFileSync('public/privacy.html', 'utf8').includes(`href="${url}"`))
+  assert.ok(!readFileSync('public/assets/nihongo-language.js', 'utf8').includes('github.io'))
+})
+
+test('the portal only counts the exact Midnight Yatai link after opt-in', () => {
+  const url = catalog.games.find(game => game.title === 'Midnight Yatai').url
+  const script = readFileSync('public/assets/nihongo-analytics.js', 'utf8')
+  for (const consent of ['unknown', 'denied', 'accepted']) {
+    let click
+    const window = { dataLayer: [], addEventListener() {}, setInterval() {} }
+    const document = {
+      readyState: 'loading', cookie: consent === 'unknown' ? '' : 'ng_analytics_consent=' + consent,
+      addEventListener(type, listener) { if (type === 'click') click = listener },
+      createElement: () => ({}), head: { appendChild() {} }
+    }
+    runInNewContext(script, { window, document, navigator: {}, URL, location: new URL('https://nihongogrove.top/') })
+    const follow = href => click({ target: { closest: () => ({ href }) } })
+    const opens = () => window.dataLayer.filter(entry => entry[1] === 'app_open').map(entry => entry[2].target_app)
+    for (const other of [url + '?test', url + '#test', url + 'other/', new URL('/', url).href, url.replace('https:', 'http:')]) {
+      follow(other)
+    }
+    assert.deepEqual(opens(), [])
+    follow(url)
+    assert.deepEqual(opens(), consent === 'accepted' ? ['yatai'] : [])
+  }
 })
 
 test('the header and study card link straight to the deck site without scripts', () => {

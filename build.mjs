@@ -50,7 +50,8 @@ function game(item) {
   return `<a class="game" href="${link(item)}" aria-label="Play ${escape(item.title)}">
     ${artwork(item.cover)}
     <div class="details">
-      <div><h3>${localized(item, 'title')}</h3><p>${localized(item, 'description')}</p></div>
+      <h3>${localized(item, 'title')}</h3>
+      <p>${localized(item, 'description')}</p>
       <span class="play"><svg aria-hidden="true"><use href="#play"/></svg>Play</span>
     </div>
   </a>`
@@ -68,7 +69,7 @@ export function render({ games }) {
     .replace('<!-- games -->', () => games.map(game).join('\n'))
   return layout(home, {
     title: 'Nihongo Grove · Free Japanese learning games',
-    description: 'Learn Japanese through play. Practice hiragana and katakana in Kana Rain and build your vocabulary in Kotoba Bloom. Play free in your browser.',
+    description: 'Practice kana in Kana Rain, build words in Kotoba Bloom and take orders in Japanese at Midnight Yatai. Play free in your browser.',
     path: '', home: '', current: '', target: 'games', skip: 'Skip to games'
   })
 }

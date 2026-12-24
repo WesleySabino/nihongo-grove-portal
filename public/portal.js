@@ -31,7 +31,8 @@ if (watch) {
   const filters = document.querySelector('.filters')
   const empty = document.querySelector('.empty')
   const cards = [...document.querySelectorAll('[data-video]')]
-  let visible = cards
+  const playable = cards.filter(card => card.dataset.format !== 'song')
+  let visible = playable
   let current = 0
 
   function filter(format) {
@@ -41,16 +42,18 @@ if (watch) {
     for (const shelf of document.querySelectorAll('[data-shelf]')) {
       shelf.hidden = format !== 'all' && shelf.dataset.shelf !== format
     }
-    visible = cards.filter(card => format === 'all' || card.dataset.format === format)
-    empty.hidden = visible.length > 0
+    visible = playable.filter(card => format === 'all' || card.dataset.format === format)
+    empty.hidden = format !== 'short' || visible.length > 0
   }
   filters.hidden = false
-  filters.querySelector('[data-filter=lesson]').hidden = !cards.some(card => card.dataset.format === 'lesson')
+  for (const format of ['lesson', 'song']) {
+    filters.querySelector(`[data-filter=${format}]`).hidden = !cards.some(card => card.dataset.format === format)
+  }
   for (const button of filters.children) {
     button.addEventListener('click', () => filter(button.dataset.filter))
   }
   empty.querySelector('button').addEventListener('click', () => {
-    filter('lesson')
+    filter(filters.querySelector('[data-filter=lesson]').hidden ? 'all' : 'lesson')
     filters.querySelector('[aria-pressed=true]').focus()
   })
 
@@ -78,7 +81,7 @@ if (watch) {
     if (!watch.open) watch.showModal()
   }
   if (watch.showModal) {
-    for (const card of cards) {
+    for (const card of playable) {
       card.setAttribute('aria-haspopup', 'dialog')
       card.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return

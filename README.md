@@ -5,15 +5,15 @@
 [Kotoba Bloom](https://kotoba-bloom.nihongogrove.top/),
 [Midnight Yatai](https://midnight-yatai.nihongogrove.top/),
 [get the free Anki deck](https://decks.nihongogrove.top/) or
-[watch Japanese lessons and Shorts](https://nihongogrove.top/videos.html).
+[watch Japanese lessons, Shorts and songs](https://nihongogrove.top/videos.html).
 
 This repository publishes the portal. The [games](https://github.com/WesleySabino/japanese-games) deploy independently. Midnight Yatai runs on its own subdomain at `midnight-yatai.nihongogrove.top`.
 
 ## Video library
 
-The [publish workflow](https://github.com/WesleySabino/nihongo-grove-portal/actions/workflows/publish.yml) checks [@NihongoGrove](https://www.youtube.com/@NihongoGrove) every three hours, on pushes to `main` and on manual runs. It skips scheduled deployments when the public listing is unchanged. Allow embedding on YouTube for any video you want visitors to play here.
+The [publish workflow](https://github.com/WesleySabino/nihongo-grove-portal/actions/workflows/publish.yml) checks [@NihongoGrove](https://www.youtube.com/@NihongoGrove) and [Aoba’s Grammar Songs](https://www.youtube.com/playlist?list=PLDejqTv0Fd4s) every three hours, on pushes to `main` and on manual runs. It skips scheduled deployments when the public listing is unchanged. Allow embedding on YouTube for any video you want visitors to play here.
 
-`channel.mjs` uses yt-dlp in flat playlist mode to read the public channel tabs and their continuation pages. It fetches metadata and thumbnails only. Shorts are identified by their tab or URL. The site serves thumbnails locally and loads a privacy-enhanced YouTube iframe only when a visitor chooses a video. Closing the player stops playback and removes the iframe. With scripts disabled, each title links to YouTube.
+`channel.mjs` uses yt-dlp in flat playlist mode to read the public channel tabs and their continuation pages. It fetches metadata and thumbnails only. Public songs appear once in playlist order, with links to YouTube. Playlist membership takes precedence over the channel tabs. Shorts are identified by their tab or URL. The site serves thumbnails locally and loads a privacy-enhanced YouTube iframe only when a visitor chooses a lesson or Short. Closing the player stops playback and removes the iframe. With scripts disabled, each title links to YouTube.
 
 The `videos` array in [catalog.json](catalog.json) and matching JPEGs in `public/assets/videos/` provide an offline snapshot. You can add a custom featured description and translations to a video by ID. The channel listing determines which videos are published. A failed scheduled sync leaves the last deployment online. For a manual run or push during an outage, the workflow tries the published `videos.json` followed by the local snapshot.
 

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { bundle } from './assets.mjs'
-import { fetchPosters } from './channel.mjs'
+import { fetchPosters, songPlaylistId, songPlaylistUrl } from './channel.mjs'
 
 function escape(text) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Catalog text cannot be empty')
@@ -84,9 +84,10 @@ function durationLabel(seconds) {
 
 function videoCard(item, featured) {
   const { id, format, duration } = item
+  const song = format === 'song'
   const short = format === 'short'
   const path = short ? 'shorts/' : 'watch?v='
-  return `<a class="video${featured ? ' featured' : ''}" href="https://www.youtube.com/${path}${id}" data-video="${id}" data-format="${format}">
+  return `<a class="video${featured ? ' featured' : ''}" href="https://www.youtube.com/${path}${id}${song ? `&amp;list=${songPlaylistId}` : ''}"${song ? ' target="_blank" rel="noopener noreferrer"' : ''} data-video="${id}" data-format="${format}">
     <span class="poster">
       <img src="assets/videos/${id}.jpg" alt="" ${featured ? 'fetchpriority="high"' : 'loading="lazy"'}>
       ${duration == null ? '' : `<span class="duration">${durationLabel(duration)}</span>`}
@@ -95,6 +96,7 @@ function videoCard(item, featured) {
     <div class="video-copy">
       ${featured ? '<span class="kind"><svg class="icon" aria-hidden="true"><use href="#screen"/></svg>Full lesson</span>' : ''}
       <h3>${localized(item, 'title')}</h3>
+      ${song ? '<span class="kind song-link">Watch on YouTube<svg class="icon" aria-hidden="true"><use href="#external"/></svg></span>' : ''}
       ${featured && item.description ? `<p>${localized(item, 'description')}</p>` : ''}
       ${featured ? '<span class="play"><svg aria-hidden="true"><use href="#play"/></svg>Watch lesson</span>' : ''}
     </div>
@@ -104,27 +106,31 @@ function videoCard(item, featured) {
 export function renderLibrary(videos) {
   const seen = new Set()
   for (const { id, format } of videos) {
-    if (typeof id !== 'string' || !/^[\w-]{11}$/.test(id) || seen.has(id) || !['lesson', 'short'].includes(format)) {
+    if (typeof id !== 'string' || !/^[\w-]{11}$/.test(id) || seen.has(id) || !['lesson', 'short', 'song'].includes(format)) {
       throw new Error('Invalid or duplicate YouTube video')
     }
     seen.add(id)
   }
   const [featured, ...lessons] = videos.filter(v => v.format === 'lesson')
+  const songs = videos.filter(v => v.format === 'song')
   const shorts = videos.filter(v => v.format === 'short')
   if (!videos.length) throw new Error('Cannot publish an empty library')
   const shelf = (format, title, items) => items.length ? `<section data-shelf="${format}">
-    <h2>${title}</h2>
+    ${format === 'song' ? `<div class="song-heading" id="songs"><h2>${title}</h2>
+      <a class="kind" href="${songPlaylistUrl}" target="_blank" rel="noopener noreferrer">View playlist<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+    </div>` : `<h2>${title}</h2>`}
     <div class="video-grid">${items.map(item => videoCard(item, false)).join('\n')}</div>
   </section>` : ''
   const library = readFileSync('videos.html', 'utf8')
     .replace('<!-- videos -->', () => [
       featured ? `<section data-shelf="lesson"><h2 class="sr-only">Featured lesson</h2>${videoCard(featured, true)}</section>` : '',
+      shelf('song', 'Songs', songs),
       shelf('short', 'Shorts', shorts),
       shelf('lesson', 'More lessons', lessons)
     ].join('\n'))
   return layout(library, {
     title: 'Video library · Nihongo Grove',
-    description: 'Learn Japanese grammar with Aoba in full lessons and Shorts.',
+    description: 'Learn Japanese grammar with Aoba through lessons, Shorts and songs.',
     extraStyle: '<link rel="stylesheet" href="videos.css">',
     path: 'videos.html', home: './', current: ' aria-current="page"', target: 'library', skip: 'Skip to videos'
   })

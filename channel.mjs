@@ -4,6 +4,13 @@ import { pathToFileURL } from 'node:url'
 
 export const channelId = 'UCvQet2QXmtj8JANdPzF9X4w'
 
+export const songPlaylistId = 'PLDejqTv0Fd4s'
+export const songPlaylistUrl = `https://www.youtube.com/playlist?list=${songPlaylistId}`
+
+function unavailable(row) {
+  return row.live_status === 'is_upcoming' || ['private', 'premium_only', 'subscriber_only', 'needs_auth'].includes(row.availability)
+}
+
 // The channel root follows YouTube's paginated Videos, Shorts and Live tabs.
 // Use the source tab, since a brief landscape video can still be a full lesson.
 export function uploads(rows, editorial = []) {
@@ -13,7 +20,7 @@ export function uploads(rows, editorial = []) {
     if (row.playlist_channel_id !== channelId || !/^[\w-]{11}$/.test(id) || !title?.trim()) {
       throw new Error('Unexpected entry in the channel listing')
     }
-    if (row.live_status === 'is_upcoming' || ['private', 'premium_only', 'subscriber_only', 'needs_auth'].includes(row.availability)) continue
+    if (unavailable(row)) continue
     const short = tab?.endsWith('/shorts') || row.url?.includes('/shorts/')
     if (videos.has(id) && !short) continue
     const copy = editorial.find(item => item.id === id)
@@ -26,13 +33,35 @@ export function uploads(rows, editorial = []) {
   return [...videos.values()]
 }
 
-function listVideos(editorial) {
+export function playlistSongs({ id, channel_id, entries }) {
+  if (id !== songPlaylistId || channel_id !== channelId || !Array.isArray(entries)) {
+    throw new Error('Unexpected songs playlist')
+  }
+  const songs = new Map()
+  for (const row of entries) {
+    // YouTube includes placeholders for hidden releases, sometimes with a null title.
+    if (!row?.title?.trim() || unavailable(row) || /^\[(Private|Deleted) video\]$/i.test(row.title)) continue
+    if (!/^[\w-]{11}$/.test(row.id)) throw new Error('Invalid song ID')
+    songs.set(row.id, {
+      id: row.id, title: row.title, format: 'song',
+      duration: row.duration > 0 ? Math.round(row.duration) : null
+    })
+  }
+  return [...songs.values()]
+}
+
+export function mergeSongs(channel, songs) {
+  const ids = new Set(songs.map(song => song.id))
+  return [...channel.filter(video => !ids.has(video.id)), ...songs]
+}
+
+function listing(url, mode) {
   const data = execFileSync('yt-dlp', [
-    '--ignore-config', '--flat-playlist', '--dump-json', '--skip-download',
+    '--ignore-config', '--flat-playlist', mode, '--skip-download',
     '--abort-on-error', '--no-cache-dir', '--socket-timeout', '20',
-    `https://www.youtube.com/channel/${channelId}`
+    url
   ], { encoding: 'utf8', timeout: 150000, maxBuffer: 64 * 1024 * 1024 })
-  return uploads(data.trim().split('\n').map(line => JSON.parse(line)), editorial)
+  return data.trim()
 }
 
 async function sync() {
@@ -40,21 +69,33 @@ async function sync() {
   const scheduled = process.env.GITHUB_EVENT_NAME === 'schedule'
   const previous = await fetch('https://nihongogrove.top/videos.json', { signal: AbortSignal.timeout(10000) })
     .then(response => response.ok ? response.json() : null).catch(() => null)
-  let videos
+  const fallback = previous?.length ? previous : editorial
+  let channel
   try {
-    videos = listVideos(editorial)
+    const data = listing(`https://www.youtube.com/channel/${channelId}`, '--dump-json')
+    channel = uploads(data.split('\n').map(line => JSON.parse(line)), editorial)
   } catch (error) {
     // A scheduled outage must never replace the live archive with the initial snapshot.
     if (scheduled) throw error
     console.warn('::warning::Channel unavailable. Reusing the last published catalog or the local snapshot.')
-    videos = previous?.length ? previous : editorial
+    channel = fallback.filter(video => video.format !== 'song')
   }
+  let songs
+  try {
+    songs = playlistSongs(JSON.parse(listing(songPlaylistUrl, '--dump-single-json')))
+  } catch (error) {
+    if (scheduled) throw error
+    console.warn('::warning::Playlist unavailable. Reusing the last known songs.')
+    const source = fallback.some(video => video.format === 'song') ? fallback : editorial
+    songs = source.filter(video => video.format === 'song')
+  }
+  const videos = mergeSongs(channel, songs)
   const json = JSON.stringify(videos)
   const publish = !scheduled || json !== JSON.stringify(previous)
   mkdirSync('.channel', { recursive: true })
   writeFileSync('.channel/videos.json', json)
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\n`)
-  console.log(`Found ${videos.length} uploads, including ${videos.filter(v => v.format === 'short').length} Shorts.`)
+  console.log(`Videos: ${videos.length}, Shorts: ${videos.filter(v => v.format === 'short').length}, songs: ${songs.length}`)
 }
 
 async function poster({ id, format }) {

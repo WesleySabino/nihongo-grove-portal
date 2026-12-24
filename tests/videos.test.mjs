@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { renderLibrary } from '../build.mjs'
-import { channelId, uploads } from '../channel.mjs'
+import { channelId, uploads, mergeSongs, playlistSongs, songPlaylistId } from '../channel.mjs'
 
 const { videos } = JSON.parse(readFileSync('catalog.json', 'utf8'))
 const lesson = videos[0]
@@ -60,4 +60,25 @@ test('full channel sync keeps older uploads, identifies Shorts by tab and preser
   assert.equal(renderLibrary(result).match(/data-video="/g).length, 54)
   assert.throws(() => uploads([{ ...entry, playlist_channel_id: 'other' }]))
   assert.throws(() => uploads([]))
+})
+
+test('Songs follow playlist order, skip hidden releases and replace duplicate channel cards', () => {
+  const playlist = {
+    id: songPlaylistId, channel_id: channelId,
+    entries: [short, { title: null }, { ...lesson, availability: 'private' },
+      { title: '[Deleted video]' }, { ...lesson, live_status: 'is_upcoming' }, lesson, short]
+  }
+  const songs = playlistSongs(playlist)
+  assert.deepEqual(songs.map(song => song.id), [short.id, lesson.id])
+  const merged = mergeSongs([lesson, short], songs)
+  assert.deepEqual(merged, songs)
+  const html = renderLibrary(merged)
+  assert.equal(html.match(/data-format="song"/g).length, 2)
+  assert.ok(!html.includes('data-shelf="lesson"'))
+  assert.match(html, /data-shelf="song"/)
+  assert.ok(html.includes(`href="https://www.youtube.com/playlist?list=${songPlaylistId}"`))
+  assert.ok(html.includes(`watch?v=${short.id}&amp;list=${songPlaylistId}`))
+  assert.throws(() => playlistSongs({ ...playlist, channel_id: 'other' }))
+  assert.throws(() => playlistSongs({ ...playlist, id: 'other' }))
+  assert.deepEqual(mergeSongs([lesson], []), [lesson])
 })

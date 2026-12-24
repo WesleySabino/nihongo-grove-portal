@@ -62,6 +62,13 @@ test('full channel sync keeps older uploads, identifies Shorts by tab and preser
   assert.throws(() => uploads([]))
 })
 
+test('the library groups lessons before Songs and Shorts', () => {
+  const song = { ...lesson, id: 'testSong-01', format: 'song' }
+  const html = renderLibrary([song, lesson, short, { ...lesson, id: 'olderLesson' }])
+  const shelves = [...html.matchAll(/<section data-shelf="(\w+)"/g)].map(match => match[1])
+  assert.deepEqual(shelves, ['lesson', 'lesson', 'song', 'short'])
+})
+
 test('Songs follow playlist order, skip hidden releases and replace duplicate channel cards', () => {
   const playlist = {
     id: songPlaylistId, channel_id: channelId,

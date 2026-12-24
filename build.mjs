@@ -124,9 +124,9 @@ export function renderLibrary(videos) {
   const library = readFileSync('videos.html', 'utf8')
     .replace('<!-- videos -->', () => [
       featured ? `<section data-shelf="lesson"><h2 class="sr-only">Featured lesson</h2>${videoCard(featured, true)}</section>` : '',
+      shelf('lesson', 'More lessons', lessons),
       shelf('song', 'Songs', songs),
-      shelf('short', 'Shorts', shorts),
-      shelf('lesson', 'More lessons', lessons)
+      shelf('short', 'Shorts', shorts)
     ].join('\n'))
   return layout(library, {
     title: 'Video library · Nihongo Grove',

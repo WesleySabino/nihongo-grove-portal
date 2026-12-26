@@ -98,7 +98,9 @@ export async function prepareAssets(output, pages) {
     const root = '/'
     let preload = ''
     return html
-      .replace(/<link rel="preload" href="(assets\/fonts\/[^"]+)"/g, (_, file) => `<link rel="preload" href="${root}${versioned(file)}"`)
+      // The tab icon and visible logo should share one cached response.
+      .replace(/<link rel="(preload|icon)" href="(assets\/[^"]+)"/g,
+        (_, rel, file) => `<link rel="${rel}" href="${root}${versioned(file)}"`)
       .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, path) => `<style>${stylesheet(path, root)}</style>`)
       .replace(/<script src="images.js"><\/script>/, () => `<script>${read('images.js')}</script>`)
       .replace(/<script defer="" src="([^"]+)"([^>]*)><\/script>/g, (_, path, attributes) => {

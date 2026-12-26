@@ -33,9 +33,12 @@ test('packaged assets have responsive sizes, explicit dimensions and independent
       assert.ok(html.includes(file('assets/nihongo-language.js').toString()), path)
       assert.ok(html.includes(file('assets/nihongo-language.css').toString()), path)
       assert.ok(gzipSync(html).length < 32 * 1024, path)
-      assert.ok(html.includes('href="/assets/mark.svg"'))
-      assert.ok(html.includes('href="/favicon.ico"'))
+      const icons = [...html.matchAll(/<link rel="icon" href="([^"]+)"/g)]
+      assert.equal(icons.length, 1, 'Leave /favicon.ico available for legacy clients without downloading both icons')
+      const favicon = icons[0][1]
+      assert.deepEqual(file(favicon), file('assets/mark.svg'))
       if (name === 'privacy') continue
+      assert.ok(html.includes(`src="${favicon}"`), 'Reuse the visible logo for the tab icon')
       const listener = html.indexOf("addEventListener('error'")
       assert.ok(listener >= 0 && listener < html.indexOf('<img '))
       assert.match(html, /<picture><source type="image\/avif"[^>]+><img [^>]+fetchpriority="high"/)

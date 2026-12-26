@@ -10,16 +10,46 @@
   font-weight: 200 1000;
   font-display: swap;
 }
+/* Match line breaks and baselines while Fraunces and Nunito download. Nunito's
+   body and bold weights need different width adjustments to the same local face. */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Tinos Bold"), local("Liberation Serif Bold");
+  font-weight: 600 700;
+  size-adjust: 111.5%;
+  ascent-override: 87.71%;
+  descent-override: 22.87%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Nunito Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Liberation Sans Bold");
+  font-weight: 600 680;
+  size-adjust: 95.5%;
+  ascent-override: 105.86%;
+  descent-override: 36.96%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Nunito Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Liberation Sans Bold");
+  font-weight: 700 850;
+  size-adjust: 99.5%;
+  ascent-override: 101.61%;
+  descent-override: 35.48%;
+  line-gap-override: 0%;
+}
 :root {
   --ink: #1b4938;
   --text: #405a50;
   --green: #28734c;
   --paper: #fffcf3;
-  --serif: Fraunces, Georgia, serif;
+  --serif: Fraunces, "Fraunces Fallback", Georgia, serif;
+  --sans: Nunito, "Nunito Fallback", sans-serif;
   --radius: 1.5rem;
   color: var(--ink);
   background: var(--paper);
-  font: 600 100%/1.5 Nunito, sans-serif;
+  font: 600 100%/1.5 var(--sans);
   scroll-behavior: smooth;
 }
 * { box-sizing: border-box }

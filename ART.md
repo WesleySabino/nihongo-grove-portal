@@ -8,6 +8,8 @@ The video thumbnails come from the [Nihongo Grove YouTube channel](https://www.y
 
 The portal uses WOFF2 subsets made with fontTools. Fraunces keeps optical sizing at weight 640 and Nunito keeps variable weights. Both cover the Latin lettering used in English, Spanish and Portuguese. Zen Maru Gothic contains the four decorative kana あ, か, き and さ. Extend that subset when changing the game covers. The build generates AVIF sizes from the local artwork and posters, with the original image formats as fallbacks.
 
+[The SVG mark](public/assets/mark.svg) is the primary favicon. The fallback at `/favicon.ico` contains 16, 32 and 48 pixel PNGs exported from [the touch icon](public/assets/icon.png).
+
 ## Grove prompt
 
 Use case: illustration-story. Create the actual panoramic landscape illustration asset for a premium Japanese learning game's homepage. One full-bleed, ultra-wide horizontal composition 3:1, 3072 by 1024. NO letters, no typography, no interface, no label or text. The reference picture shows the exact main character to feature in a new pose in this illustration.

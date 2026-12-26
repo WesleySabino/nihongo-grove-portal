@@ -14,6 +14,16 @@ test('packaged assets have responsive sizes, explicit dimensions and independent
   t.after(() => rmSync(output, { recursive: true, force: true }))
   await build(output)
   const file = path => readFileSync(join(output, path))
+  const icon = file('favicon.ico')
+  assert.equal(icon.readUInt16LE(2), 1, 'ICO file type')
+  assert.equal(icon.readUInt16LE(4), 3, 'Three fallback icon sizes')
+  for (const [index, size] of [16, 32, 48].entries()) {
+    const entry = 6 + 16 * index // ICO header followed by 16-byte directory entries
+    const offset = icon.readUInt32LE(entry + 12)
+    const length = icon.readUInt32LE(entry + 8)
+    const { width, height } = await sharp(icon.subarray(offset, offset + length)).metadata()
+    assert.deepEqual([width, height], [size, size])
+  }
   const checked = new Set()
   for (const lang of languages) {
     for (const name of ['index', 'videos', 'privacy']) {
@@ -24,6 +34,7 @@ test('packaged assets have responsive sizes, explicit dimensions and independent
       assert.ok(html.includes(file('assets/nihongo-language.css').toString()), path)
       assert.ok(gzipSync(html).length < 32 * 1024, path)
       assert.ok(html.includes('href="/assets/mark.svg"'))
+      assert.ok(html.includes('href="/favicon.ico"'))
       if (name === 'privacy') continue
       const listener = html.indexOf("addEventListener('error'")
       assert.ok(listener >= 0 && listener < html.indexOf('<img '))

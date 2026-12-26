@@ -36,7 +36,7 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
 .video-grid { display: grid; gap: 1.75rem 1.35rem; grid-template-columns: repeat(3, 1fr) }
 [data-shelf=short] .video-grid { grid-template-columns: repeat(5, 1fr) }
 .video { display: block; min-width: 0; border-radius: 1rem }
-.video h3 { font: 820 1.15rem/1.32 Nunito, sans-serif; letter-spacing: -.015em; margin-top: .75rem; overflow-wrap: anywhere }
+.video h3 { font: 820 1.15rem/1.32 var(--sans); letter-spacing: -.015em; margin-top: .75rem; overflow-wrap: anywhere }
 .video:hover h3 { color: var(--green) }
 .video h3 :lang(ja), #watch-title :lang(ja) { word-break: keep-all }
 .poster {
@@ -71,7 +71,7 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
 #watch { width: min(94vw, 62rem, (100dvh - 11rem) * 16 / 9); min-width: min(94vw, 24rem); padding: 0; max-width: none; max-height: 95dvh }
 #watch::backdrop { background: #091d19d6 }
 #watch.portrait { width: min(94vw, 28rem, (100dvh - 11rem) * 9 / 16); min-width: min(94vw, 18rem) }
-#watch h2 { display: block; margin: 0; padding: 1.15rem 4.4rem 1.15rem 1.25rem; font: 820 1.12rem/1.3 Nunito, sans-serif; text-align: left; letter-spacing: -.015em; overflow-wrap: anywhere }
+#watch h2 { display: block; margin: 0; padding: 1.15rem 4.4rem 1.15rem 1.25rem; font: 820 1.12rem/1.3 var(--sans); text-align: left; letter-spacing: -.015em; overflow-wrap: anywhere }
 #watch form button { top: .55rem; right: .65rem }
 .player { width: 100%; background: #081812; aspect-ratio: 16/9; min-height: 200px }
 .portrait .player { aspect-ratio: 9/16; max-height: max(200px, 100dvh - 12rem) }

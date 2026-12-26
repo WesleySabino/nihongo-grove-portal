@@ -15,7 +15,7 @@ if (!urls.length || urls.some(url => url.origin !== 'https://nihongogrove.top'))
 }
 
 const types = {
-  '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.avif': 'image/avif', '.woff2': 'font/woff2',
   '.css': 'text/css', '.js': 'text/javascript', '.txt': 'text/plain',
   '.xml': 'application/xml', '.json': 'application/json'

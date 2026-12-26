@@ -19,7 +19,7 @@ The `videos` array in [catalog.json](catalog.json) and matching JPEGs in `public
 
 ## Anki decks
 
-The Anki link in [the header](layout.html) and the illustrated card in [Study materials](index.html) open the [deck site](https://decks.nihongogrove.top/) in the current tab. The deck site handles language selection and download links. Keep the card description in sync with the deck and update its translations in [translations.js](public/translations.js).
+The Anki link in [the header](layout.html) and the illustrated card in [Study materials](index.html) open the [deck site](https://decks.nihongogrove.top/) in the current tab. The deck site handles language selection and download links. Keep the card description in sync with the deck and update its translations in [translations.json](translations.json).
 
 ## Add a game
 
@@ -27,15 +27,16 @@ Put a landscape image in `public/assets/` and add a game to [catalog.json](catal
 
 ## Local preview
 
-Use Node.js 22 or later. There are no npm dependencies.
+Use Node.js 22.19 or later in the 22.x series, or a current Node.js LTS. The build uses parse5 to render localized HTML and Sharp to encode responsive AVIF images. Both run at build time.
 
 ```sh
-node --test
-node build.mjs
+npm ci --ignore-scripts
+npm test
+npm run build
 python3 -m http.server --bind 127.0.0.1 --directory dist 4789
 ```
 
-Open [the local preview](http://127.0.0.1:4789/). Run `node build.mjs` again after edits. The build renders the home and video templates using `layout.html`. Only `dist/` is deployed. It bundles styles and scripts into each page and gives images and fonts separate recovery paths in case a host responds with an empty file.
+Open [the local preview](http://127.0.0.1:4789/). Run `npm run build` again after edits. Only `dist/` is deployed. The first build encodes the artwork. Later builds reuse unchanged images in `.channel/variants/`. Each page includes the styles and scripts it needs. Local WebP and JPEG originals and separate recovery URLs protect against empty media responses.
 
 To preview the current public channel, install yt-dlp in a virtual environment, then sync and rebuild.
 
@@ -49,6 +50,19 @@ node build.mjs --channel
 
 Before publishing layout changes, check the game and Anki links on a phone and desktop, navigation by keyboard, the About dialog, the video filters, and opening and closing the player. The game and Anki links work without JavaScript.
 
+## Search and Lighthouse checks
+
+The home page, video library and privacy notice each have English, Spanish and Portuguese HTML editions. [seo.mjs](seo.mjs) and [head.html](head.html) generate the titles, descriptions, social previews, canonical URLs, language alternates and JSON-LD. The same page list generates [the sitemap](https://nihongogrove.top/sitemap.xml). Update [robots.txt](public/robots.txt) and the site URLs together if the domain changes. Keep the structured data in sync with visible cards.
+
+Run `npm test` to check the sitemap, metadata, language links, catalog, consent rules, media and compressed page sizes. To check all nine pages using the mobile and desktop Lighthouse presets, install Chrome and build the site first. The commands below fetch a pinned Lighthouse CLI on demand.
+
+```sh
+npm run lighthouse
+npm run lighthouse -- --live
+```
+
+The first command serves `dist/` on loopback with gzip and a ten-minute cache lifetime. The second checks the corresponding public URLs after deployment. Inspect the HTML reports, JSON reports and `summary.json` in `.lighthouse/local/` or `.lighthouse/live/`. The command exits with a failure if any of the four scores falls below 100. Repeat the run to investigate variation in performance and compare the underlying timings. The Pages deployment runs the automated tests independently of these browser measurements.
+
 ## Hosting and credits
 
 GitHub Pages uses GitHub Actions as the source, `nihongogrove.top` as its custom domain and HTTPS enforcement. The apex uses [GitHub Pages addresses](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and `www` points to `wesleysabino.github.io`.
@@ -57,7 +71,9 @@ The portal serves its artwork locally. The video library uses YouTube for playba
 
 ## Language and optional analytics
 
-The primary browser language selects English, Spanish or Portuguese. Other languages default to English. The header and privacy controls always show English, Español and Português in their own languages. The device option shows which language the site will use automatically. The portal shares the `ng_language` preference with Kana Rain, Kotoba Bloom and Midnight Yatai on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
+Visitors can open [English](https://nihongogrove.top/), [Español](https://nihongogrove.top/es/) and [Português](https://nihongogrove.top/pt/) pages with scripts disabled. With scripts enabled, an unprefixed URL uses the saved preference or the primary browser language, defaulting to English. Explicit `/es/` and `/pt/` links open in that language. Changing the language updates the shareable URL and preserves the current filter, query and fragment. The portal shares manual choices through the `ng_language` preference with Kana Rain, Kotoba Bloom and Midnight Yatai on HTTPS for one year. If cookies are unavailable, the picker tries local storage. The language choice is independent of analytics.
+
+For interface copy, update the English template and the corresponding English key in [translations.json](translations.json). Each pair is ordered Spanish, then Portuguese. [video-titles.json](video-titles.json) translates exact channel titles with the same convention. New or renamed videos keep their channel titles until translated. A title supplied in an item's own `translations` takes precedence.
 
 Catalog items can have optional `translations` for each title and description. Missing fields fall back to the main English text. For example, a vocabulary game could include this field.
 
@@ -70,6 +86,6 @@ Catalog items can have optional `translations` for each title and description. M
 
 The existing Nihongo Grove GA4 property `G-F69S8JDW5M` receives page views and `app_open` events for allowlisted game links after opt-in. The portal checks the exact Midnight Yatai URL from the catalog against `YATAI_URL` in [the analytics script](public/assets/nihongo-analytics.js). Update both when the address changes. The game itself runs without analytics. The footer reopens preferences. Local previews, Do Not Track and Global Privacy Control keep measurement off. See the [privacy notice](public/privacy.html).
 
-The privacy page, language picker and analytics code are served locally. Keep shared changes in sync with the [games repository](https://github.com/WesleySabino/japanese-games). The portal also covers video playback in its privacy notice.
+On the first visit, a notice above the footer offers an optional analytics choice. The full settings dialog opens on request. The privacy page, language picker and analytics code are served locally. Keep the cookie names, values and scope compatible with the [games repository](https://github.com/WesleySabino/japanese-games). The portal picker also uses translation data generated with the page.
 
 Original work is licensed under the [MIT License](LICENSE). See [artwork and font notices](ART.md) for the other terms.

@@ -26,7 +26,7 @@
     practice_complete: { practice_mode: modes, completion_reason: completionReasons }
   };
   let choice = 'unknown', active = false, tag = null, configured = false, currentPath = safePath(location.pathname), lastPath = null;
-  let button, dialog, status, allow, decline, close, returnFocus;
+  let button, dialog, status, allow, decline, close, returnFocus, notice;
 
   function signalDenied() {
     return navigator.globalPrivacyControl === true || [navigator.doNotTrack, navigator.msDoNotTrack, window.doNotTrack].includes('1');
@@ -64,8 +64,9 @@
   }
   function safePath(value) {
     if (typeof value !== 'string') return '/';
-    const path = value.split(/[?#]/)[0];
-    const aliases = { '/index.html': '/', '/privacy': '/privacy.html', '/about': '/about.html', '/art': '/art.html' };
+    let path = value.split(/[?#]/)[0];
+    if (app === 'hub') path = path.replace(/^\/(es|pt)\//, '/');
+    const aliases = { '/index.html': '/', '/videos': '/videos.html', '/privacy': '/privacy.html', '/about': '/about.html', '/art': '/art.html' };
     const normalized = Object.hasOwn(aliases, path) ? aliases[path] : path;
     return Object.hasOwn(routes[app], normalized) ? normalized : '/';
   }
@@ -169,7 +170,8 @@
   };
   const label = key => labels[key][{en:0, es:1, pt:2}[window.NihongoLanguage?.language] ?? 0];
   function translate() {
-    button.textContent = label('settings');
+    if (button) button.textContent = label('settings');
+    if (!dialog) return;
     close.setAttribute('aria-label', label('close'));
     dialog.querySelector('#ng-analytics-title').textContent = label('title');
     dialog.querySelector('#ng-analytics-description').textContent = label('description');
@@ -177,16 +179,22 @@
     updateUI();
   }
   function updateUI() {
-    if (!status) return;
     const signal = signalDenied();
+    if (notice) {
+      const hide = !production || signal || choice !== 'unknown';
+      if (notice.hidden !== hide) notice.hidden = hide;
+    }
+    if (!status) return;
     const message = label(signal ? 'signal' : choice);
     if (status.textContent !== message) status.textContent = message;
-    allow.disabled = signal;
-    allow.textContent = label(choice === 'accepted' ? 'keep' : 'allow');
-    decline.textContent = label(choice === 'accepted' ? 'disable' : 'decline');
+    if (allow.disabled !== signal) allow.disabled = signal;
+    const yes = label(choice === 'accepted' ? 'keep' : 'allow');
+    const no = label(choice === 'accepted' ? 'disable' : 'decline');
+    if (allow.textContent !== yes) allow.textContent = yes;
+    if (decline.textContent !== no) decline.textContent = no;
   }
   function settings() {
-    if (!dialog) return;
+    if (!dialog) createDialog();
     syncConsent();
     returnFocus = document.activeElement;
     window.dispatchEvent(new Event('nihongo-analytics-settings-open'));
@@ -194,7 +202,7 @@
     decline.focus();
   }
   function dismiss() {
-    dialog.close();
+    dialog?.close();
     returnFocus?.focus?.({ preventScroll: true });
   }
   function choose(value) {
@@ -203,16 +211,14 @@
     if (value === 'denied') stop();
     if (!saveChoice(value)) {
       choice = 'denied'; stop(); updateUI();
+      if (!dialog?.open) settings();
       status.textContent = label('failed');
       return;
     }
     if (value === 'accepted' && !active) choice = 'unknown';
     syncConsent(); dismiss();
   }
-  function createUI() {
-    button = document.createElement('button');
-    button.type = 'button'; button.className = 'ng-analytics-settings';
-    button.setAttribute('aria-haspopup', 'dialog'); button.addEventListener('click', settings);
+  function createDialog() {
     dialog = document.createElement('dialog'); dialog.className = 'ng-analytics-dialog';
     dialog.setAttribute('aria-labelledby', 'ng-analytics-title'); dialog.setAttribute('aria-describedby', 'ng-analytics-description');
     dialog.innerHTML = `<div class="ng-analytics-panel">
@@ -231,12 +237,32 @@
     allow.addEventListener('click', () => choose('accepted')); decline.addEventListener('click', () => choose('denied'));
     close.addEventListener('click', () => choice === 'unknown' ? choose('denied') : dismiss());
     dialog.addEventListener('cancel', event => { event.preventDefault(); choice === 'unknown' ? choose('denied') : dismiss(); });
-    document.body.append(button, dialog);
-    document.querySelectorAll('[data-analytics-settings]').forEach(el => el.addEventListener('click', settings));
+    document.body.append(dialog);
     translate();
     window.NihongoLanguage?.controls();
+  }
+  function createUI() {
+    if (!document.querySelector('[data-analytics-settings]')) {
+      button = document.createElement('button');
+      button.type = 'button'; button.className = 'ng-analytics-settings';
+      button.textContent = label('settings');
+      button.setAttribute('aria-haspopup', 'dialog'); button.addEventListener('click', settings);
+      document.body.append(button);
+    }
+    document.querySelectorAll('[data-analytics-settings]').forEach(el => {
+      el.hidden = false;
+      el.setAttribute('aria-haspopup', 'dialog');
+      el.addEventListener('click', settings);
+    });
+    // Keep the portal usable on first visit. The full dialog opens on request.
+    notice = document.querySelector('.consent');
+    notice?.querySelectorAll('[data-choice]').forEach(el => el.addEventListener('click', () => {
+      returnFocus = document.querySelector('[data-analytics-settings]');
+      choose(el.dataset.choice);
+    }));
+    updateUI();
     window.addEventListener('nihongo-language-change', translate);
-    if (production && currentPath !== '/privacy.html' && choice === 'unknown' && !signalDenied()) settings();
+    if (app !== 'hub' && production && currentPath !== '/privacy.html' && choice === 'unknown' && !signalDenied()) settings();
   }
 
   window.NihongoAnalytics = Object.freeze({ track, pageView, settings });

@@ -1,7 +1,11 @@
-import { readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, cpSync, rmSync, existsSync, mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { bundle } from './assets.mjs'
+import { join, dirname } from 'node:path'
+import { prepareAssets } from './assets.mjs'
 import { fetchPosters, songPlaylistId, songPlaylistUrl } from './channel.mjs'
+import { languages, localizedPage, sitemap } from './seo.mjs'
+
+const videoTitles = JSON.parse(readFileSync('video-titles.json', 'utf8'))
 
 function escape(text) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Catalog text cannot be empty')
@@ -21,33 +25,34 @@ function artwork(cover) {
   if (cover === 'rain') return `
     <span class="cover rain" aria-hidden="true">
       <span lang="ja" class="drop">あ</span><span lang="ja" class="drop">か</span><span lang="ja" class="drop">き</span>
-      <img class="character" src="assets/happy.webp" width="300" height="326" alt="">
-      <img class="scene" src="assets/rain.webp" alt="">
+      <img class="character" src="assets/happy.webp" data-size="happy" fetchpriority="low" alt="">
+      <img class="scene" src="assets/rain.webp" data-size="cover" fetchpriority="low" alt="">
     </span>`
   if (cover === 'bloom') return `
     <span class="cover bloom" aria-hidden="true">
       <span lang="ja" class="tile">か</span><span lang="ja" class="tile">さ</span>
-      <img class="character" src="assets/parasol.webp" width="420" height="396" alt="">
-      <img class="scene" src="assets/bloom.webp" alt="">
+      <img class="character" src="assets/parasol.webp" data-size="parasol" loading="lazy" fetchpriority="low" alt="">
+      <img class="scene" src="assets/bloom.webp" data-size="cover" loading="lazy" fetchpriority="low" alt="">
     </span>`
   if (!/^[a-z0-9-]+\.(webp|png|jpg)$/.test(cover) || !existsSync(`public/assets/${cover}`)) {
     throw new Error(`Missing game cover in public/assets: ${cover}`)
   }
-  return `<span class="cover"><img src="assets/${cover}" alt=""></span>`
+  return `<span class="cover"><img src="assets/${cover}" data-size="cover" loading="lazy" fetchpriority="low" alt=""></span>`
 }
 
-// Catalog copy stays text-only. English links and labels also work without scripts.
+// Catalog copy stays text-only. Mark channel titles that need an English fallback.
 function localized(item, field) {
   const translations = ['es', 'pt'].flatMap(code => {
     const text = item.translations?.[code]?.[field]
     return text === undefined ? [] : [`data-${code}="${escape(text)}"`]
   })
   const original = escape(item[field])
-  return translations.length ? `<span data-catalog ${translations.join(' ')}>${original}</span>` : original
+  const originalLang = item.format && field === 'title' && translations.length < 2 ? ' lang="en"' : ''
+  return `<span data-catalog${originalLang} ${translations.join(' ')}>${original}</span>`
 }
 
 function game(item) {
-  return `<a class="game" href="${link(item)}" aria-label="Play ${escape(item.title)}">
+  return `<a class="game" href="${link(item)}">
     ${artwork(item.cover)}
     <div class="details">
       <h3>${localized(item, 'title')}</h3>
@@ -63,15 +68,15 @@ function layout(content, settings) {
     .replace('<!-- content -->', () => content)
 }
 
-export function render({ games }) {
+export function render({ games }, lang = 'en') {
   if (!games.length) throw new Error('Add a game to the portal')
   const home = readFileSync('index.html', 'utf8')
     .replace('<!-- games -->', () => games.map(game).join('\n'))
-  return layout(home, {
-    title: 'Nihongo Grove · Free Japanese learning games',
-    description: 'Practice kana in Kana Rain, build words in Kotoba Bloom and take orders in Japanese at Midnight Yatai. Play free in your browser.',
-    path: '', home: '', current: '', target: 'games', skip: 'Skip to games'
+  const html = layout(home, {
+    extraStyle: '<link rel="stylesheet" href="covers.css">',
+    home: '', current: '', target: 'games', skip: 'Skip to games'
   })
+  return localizedPage(html, 'index.html', lang, games)
 }
 
 function durationLabel(seconds) {
@@ -86,10 +91,9 @@ function videoCard(item, featured) {
   const { id, format, duration } = item
   const song = format === 'song'
   const short = format === 'short'
-  const path = short ? 'shorts/' : 'watch?v='
-  return `<a class="video${featured ? ' featured' : ''}" href="https://www.youtube.com/${path}${id}${song ? `&amp;list=${songPlaylistId}` : ''}"${song ? ' target="_blank" rel="noopener noreferrer"' : ''} data-video="${id}" data-format="${format}">
+  return `<a class="video${featured ? ' featured' : ''}" href="${link(item)}"${song ? ' target="_blank" rel="noopener noreferrer"' : ''} data-video="${id}" data-format="${format}">
     <span class="poster">
-      <img src="assets/videos/${id}.jpg" alt="" ${featured ? 'fetchpriority="high"' : 'loading="lazy"'}>
+      <img src="assets/videos/${id}.jpg" data-size="${featured ? 'featured' : short ? 'short' : 'video'}" alt="" ${featured ? 'fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'}>
       ${duration == null ? '' : `<span class="duration">${durationLabel(duration)}</span>`}
       ${featured ? '' : '<span class="play-mark"><svg aria-hidden="true"><use href="#play"/></svg></span>'}
     </span>
@@ -103,7 +107,7 @@ function videoCard(item, featured) {
   </a>`
 }
 
-export function renderLibrary(videos) {
+export function renderLibrary(videos, lang = 'en') {
   const seen = new Set()
   for (const { id, format } of videos) {
     if (typeof id !== 'string' || !/^[\w-]{11}$/.test(id) || seen.has(id) || !['lesson', 'short', 'song'].includes(format)) {
@@ -111,10 +115,22 @@ export function renderLibrary(videos) {
     }
     seen.add(id)
   }
-  const [featured, ...lessons] = videos.filter(v => v.format === 'lesson')
-  const songs = videos.filter(v => v.format === 'song')
-  const shorts = videos.filter(v => v.format === 'short')
   if (!videos.length) throw new Error('Cannot publish an empty library')
+  const cards = videos.map(item => {
+    const path = item.format === 'short' ? 'shorts/' : 'watch?v='
+    const list = item.format === 'song' ? `&list=${songPlaylistId}` : ''
+    const url = `https://www.youtube.com/${path}${item.id}${list}`
+    // An updated title falls back to the channel copy until translated again.
+    if (!Object.hasOwn(videoTitles, item.title)) return { ...item, url }
+    const [es, pt] = videoTitles[item.title]
+    return { ...item, url, translations: {
+      es: { title: es, ...item.translations?.es },
+      pt: { title: pt, ...item.translations?.pt }
+    } }
+  })
+  const [featured, ...lessons] = cards.filter(v => v.format === 'lesson')
+  const songs = cards.filter(v => v.format === 'song')
+  const shorts = cards.filter(v => v.format === 'short')
   const shelf = (format, title, items) => items.length ? `<section data-shelf="${format}">
     ${format === 'song' ? `<div class="song-heading" id="songs"><h2>${title}</h2>
       <a class="kind" href="${songPlaylistUrl}" target="_blank" rel="noopener noreferrer">View playlist<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
@@ -128,32 +144,45 @@ export function renderLibrary(videos) {
       shelf('song', 'Songs', songs),
       shelf('short', 'Shorts', shorts)
     ].join('\n'))
-  return layout(library, {
-    title: 'Video library · Nihongo Grove',
-    description: 'Learn Japanese grammar with Aoba through lessons, Shorts and songs.',
+  const html = layout(library, {
     extraStyle: '<link rel="stylesheet" href="videos.css">',
-    path: 'videos.html', home: './', current: ' aria-current="page"', target: 'library', skip: 'Skip to videos'
+    home: './', current: ' aria-current="page"', target: 'library', skip: 'Skip to videos'
   })
+  return localizedPage(html, 'videos.html', lang, [featured, ...lessons, ...songs, ...shorts].filter(Boolean))
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+export function renderPrivacy(lang = 'en') {
+  return localizedPage(readFileSync('public/privacy.html', 'utf8'), 'privacy.html', lang)
+}
+
+export async function build(output, online = false) {
   const catalog = JSON.parse(readFileSync('catalog.json', 'utf8'))
-  const online = process.argv.includes('--channel')
   const videos = online ? JSON.parse(readFileSync('.channel/videos.json', 'utf8')) : catalog.videos
-  const pages = {
-    'index.html': render(catalog),
-    'videos.html': renderLibrary(videos),
-    'privacy.html': readFileSync('public/privacy.html', 'utf8')
+  const pages = {}
+  for (const lang of languages) {
+    const dir = lang === 'en' ? '' : lang + '/'
+    pages[dir + 'index.html'] = render(catalog, lang)
+    pages[dir + 'videos.html'] = renderLibrary(videos, lang)
+    pages[dir + 'privacy.html'] = renderPrivacy(lang)
   }
-  rmSync('dist', { recursive: true, force: true })
-  cpSync('public', 'dist', { recursive: true })
+  cpSync('public', output, { recursive: true })
   if (online) {
     await fetchPosters(videos)
     for (const { id } of videos) {
-      cpSync(`.channel/posters/${id}.jpg`, `dist/assets/videos/${id}.jpg`)
+      cpSync(`.channel/posters/${id}.jpg`, join(output, 'assets/videos', id + '.jpg'))
     }
   }
-  for (const [file, html] of Object.entries(pages)) writeFileSync(`dist/${file}`, bundle(html))
-  writeFileSync('dist/videos.json', JSON.stringify(videos))
+  const bundle = await prepareAssets(output, Object.values(pages))
+  for (const [file, html] of Object.entries(pages)) {
+    mkdirSync(join(output, dirname(file)), { recursive: true })
+    writeFileSync(join(output, file), bundle(html))
+  }
+  writeFileSync(join(output, 'videos.json'), JSON.stringify(videos))
+  writeFileSync(join(output, 'sitemap.xml'), sitemap())
   console.log(`Built ${Object.keys(pages).length} pages with ${videos.length} video(s)`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  rmSync('dist', { recursive: true, force: true })
+  await build('dist', process.argv.includes('--channel'))
 }

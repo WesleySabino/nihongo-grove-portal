@@ -1,0 +1,16 @@
+{
+  "name": "nihongo-grove-portal",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "lighthouse": "npm exec --yes --package=lighthouse@13.9.1 -- node scripts/lighthouse.mjs"
+  },
+  "devDependencies": {
+    "parse5": "8.1.1",
+    "sharp": "0.35.6"
+  }
+}

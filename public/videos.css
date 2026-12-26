@@ -12,6 +12,9 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
 }
 .library-tools { justify-content: space-between; gap: 1rem; margin: 1.4rem 0 1.75rem }
 .filters { gap: .55rem; flex-wrap: wrap }
+@media (scripting: enabled) {
+  .filters[hidden] { display: flex !important; visibility: hidden }
+}
 .song-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1.25rem }
 [data-shelf=song] .song-heading h2 { margin-bottom: 0 }
 .song-heading a { min-height: 44px }
@@ -35,6 +38,7 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
 .video { display: block; min-width: 0; border-radius: 1rem }
 .video h3 { font: 820 1.15rem/1.32 Nunito, sans-serif; letter-spacing: -.015em; margin-top: .75rem; overflow-wrap: anywhere }
 .video:hover h3 { color: var(--green) }
+.video h3 :lang(ja), #watch-title :lang(ja) { word-break: keep-all }
 .poster {
   position: relative; aspect-ratio: 16/9; display: block; border-radius: 1rem; overflow: hidden;
   background: #1b4938; box-shadow: 0 0 0 1px #17312213;
@@ -58,6 +62,7 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
 .featured .play { margin-top: 1.4rem }
 .featured:hover .play { background: #145939 }
 .empty { text-align: center; padding-block: 1rem 3rem }
+.empty img { width: 115px; height: auto }
 .empty h2 { font-size: 1.85rem; margin: .75rem 0 .5rem }
 .empty p { color: var(--text) }
 .empty .browse { min-height: 44px }
@@ -122,6 +127,9 @@ body:has(.library) { display: flex; flex-direction: column; min-height: 100svh }
   .filters .icon { display: block }
   .filters button { padding-inline: .25rem }
   .song-heading { margin-bottom: .65rem }
+}
+@media (scripting: enabled) and (max-width: 480px) {
+  .filters[hidden] { display: grid !important }
 }
 @media (max-width: 360px) {
   .filters .icon { display: none }

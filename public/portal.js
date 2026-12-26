@@ -1,15 +1,3 @@
-const { t } = window.NihongoLanguage
-document.querySelector('[data-analytics-settings]').hidden = false
-const catalog = [...document.querySelectorAll('[data-catalog]')].map(node => [node, node.textContent])
-function translateCatalog() {
-  for (const [node, fallback] of catalog) node.textContent = node.dataset[document.documentElement.lang] || fallback
-  for (const link of document.querySelectorAll('a.game')) {
-    link.setAttribute('aria-label', t('Play {0}', link.querySelector('h3').textContent))
-  }
-}
-translateCatalog()
-window.addEventListener('nihongo-language-change', translateCatalog)
-
 const about = document.querySelector('.about')
 const aboutDialog = document.querySelector('#about')
 const watch = document.querySelector('#watch')
@@ -59,12 +47,17 @@ if (watch) {
 
   const player = watch.querySelector('.player')
   const controls = watch.querySelectorAll('[data-step]')
+  function updateTitle(frame) {
+    const heading = visible[current].querySelector('h3 span')
+    const title = watch.querySelector('h2')
+    frame.title = heading.textContent
+    title.replaceChildren(...Array.from(heading.childNodes, node => node.cloneNode(true)))
+    title.lang = frame.lang = heading.lang || document.documentElement.lang
+  }
   function playVideo(index) {
     current = index
     const card = visible[index]
-    const title = card.querySelector('h3').textContent
     watch.classList.toggle('portrait', card.dataset.format === 'short')
-    watch.querySelector('h2').textContent = title
     watch.querySelector('a').href = card.href
     controls.forEach(button => {
       const next = current + Number(button.dataset.step)
@@ -72,7 +65,7 @@ if (watch) {
       button.disabled = next < 0 || next >= visible.length
     })
     const frame = document.createElement('iframe')
-    frame.title = title
+    updateTitle(frame)
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
     frame.allowFullscreen = true
     frame.referrerPolicy = 'strict-origin-when-cross-origin'
@@ -93,6 +86,9 @@ if (watch) {
       button.addEventListener('click', () => playVideo(current + Number(button.dataset.step)))
     }
     watch.addEventListener('close', () => player.replaceChildren())
+    window.addEventListener('nihongo-language-change', () => {
+      if (watch.open) updateTitle(player.firstElementChild)
+    })
     window.addEventListener('pagehide', () => watch.close())
   }
 }

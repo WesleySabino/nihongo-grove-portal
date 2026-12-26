@@ -1,3 +1,22 @@
+/* Reserve the space before controls are wired up, even on a streamed page. */
+@media (scripting: enabled) {
+  header select[data-language][hidden]:not(:has(+ .language-trigger)),
+  [data-analytics-settings][hidden], .about[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+  header select[data-language][hidden]:not(:has(+ .language-trigger)) {
+    flex: none;
+    width: 9rem;
+    min-height: 44px;
+  }
+}
+header noscript:has(a) { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem }
+header noscript a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline }
+@media (max-width: 900px) {
+  header noscript { flex-basis: 100%; justify-content: center }
+  .head:has(noscript a) { flex-wrap: wrap; gap: .25rem }
+}
 /* The header, privacy page and analytics dialog use the same picker. */
 button.language-trigger, .language-list button {
   box-sizing: border-box;
@@ -92,11 +111,13 @@ button.language-trigger:focus-visible, .language-list button:focus-visible { out
 .head select[data-language] { width: 7rem }
 @media (max-width: 870px) {
   .head .language-trigger { font-size: .92rem; gap: .3rem; padding-inline: .65rem }
+  .head select[data-language][hidden]:not(:has(+ .language-trigger)) { width: 7.9rem }
 }
 @media (max-width: 365px) {
   .head .language-trigger svg:first-child { display: none }
 }
 @media (max-width: 382px) {
   .head .language-trigger { font-size: .85rem; padding-inline: .48rem }
+  .head select[data-language][hidden]:not(:has(+ .language-trigger)) { width: 6.6rem }
   .head .brand { font-size: 4.6vw }
 }

@@ -127,4 +127,4 @@ export async function fetchPosters(videos) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await sync()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await sync()

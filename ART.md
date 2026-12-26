@@ -6,6 +6,8 @@ The game illustrations, droplets, characters and tile styles come from [Japanese
 
 The video thumbnails come from the [Nihongo Grove YouTube channel](https://www.youtube.com/@NihongoGrove). The initial thumbnail in `public/assets/videos/` accompanies [Stop Memorizing Japanese Grammar (Start Here!)](https://www.youtube.com/watch?v=EniWxmikcfU).
 
+The portal uses WOFF2 subsets made with fontTools. Fraunces keeps optical sizing at weight 640 and Nunito keeps variable weights. Both cover the Latin lettering used in English, Spanish and Portuguese. Zen Maru Gothic contains the four decorative kana あ, か, き and さ. Extend that subset when changing the game covers. The build generates AVIF sizes from the local artwork and posters, with the original image formats as fallbacks.
+
 ## Grove prompt
 
 Use case: illustration-story. Create the actual panoramic landscape illustration asset for a premium Japanese learning game's homepage. One full-bleed, ultra-wide horizontal composition 3:1, 3072 by 1024. NO letters, no typography, no interface, no label or text. The reference picture shows the exact main character to feature in a new pose in this illustration.

@@ -1,4 +1,4 @@
-// Shared by the Nihongo Grove sites. Only a manual choice is saved.
+// Portal UI for the shared language preference. Only a manual choice is saved.
 (() => {
   'use strict';
   const names = { en: 'English', es: 'Español', pt: 'Português' };
@@ -39,20 +39,17 @@
     } catch { /* The current page still works. */ }
   }
 
-  let preference = read();
+  // A shared /es/ or /pt/ URL opens in that language without changing the
+  // visitor's saved preference. Unprefixed entry points retain device detection.
+  let language = document.documentElement.lang;
+  let stored = read();
+  let preference = stored;
   const resolve = () => preference === 'auto' ? device() : preference;
-  let language = document.documentElement.lang = resolve();
-  const messages = Object.create(null);
-  function t(english, ...values) {
-    const pair = messages[english];
-    const text = (language === 'en' ? english : pair?.[language === 'es' ? 0 : 1]) ?? english;
-    return values.length ? text.replace(/\{(\d+)\}/g, (_, i) => values[i]) : text;
-  }
-  Object.assign(messages, {
-    'Language': ['Idioma', 'Idioma'],
-    'Device language': ['Idioma del dispositivo', 'Idioma do dispositivo'],
-    'Analytics and privacy': ['Estadísticas y privacidad', 'Estatísticas e privacidade']
-  });
+  if (language !== 'en' && resolve() !== language) preference = language;
+  const label = () => language === 'en' ? 'Language' : 'Idioma';
+  const deviceLabel = () => ({
+    en: 'Device language', es: 'Idioma del dispositivo', pt: 'Idioma do dispositivo'
+  })[language];
   const pickers = new WeakMap();
   let pickerId = 0;
   function createPicker(select) {
@@ -153,9 +150,9 @@
     return () => {
       current.lang = language;
       current.textContent = names[language];
-      button.setAttribute('aria-label', t('Language') + ', ' + names[language]);
-      list.setAttribute('aria-label', t('Language'));
-      auto.querySelector('span span').textContent = t('Device language');
+      button.setAttribute('aria-label', label() + ', ' + names[language]);
+      list.setAttribute('aria-label', label());
+      auto.querySelector('span span').textContent = deviceLabel();
       detected.lang = device();
       detected.textContent = names[device()];
       for (const row of rows) row.setAttribute('aria-selected', String(row.value === preference));
@@ -164,8 +161,8 @@
 
   function controls() {
     for (const select of document.querySelectorAll('select[data-language]')) {
-      select.setAttribute('aria-label', t('Language'));
-      select.title = t('Language');
+      select.setAttribute('aria-label', label());
+      select.title = label();
       if (!select.options.length) {
         select.add(new Option('', 'auto'));
         for (const [code, name] of Object.entries(names)) {
@@ -174,7 +171,7 @@
           select.add(option);
         }
       }
-      select.options[0].textContent = names[device()] + ' (' + t('Device language') + ')';
+      select.options[0].textContent = names[device()] + ' (' + deviceLabel() + ')';
       select.value = preference;
       // Older browsers retain the system control with the same language names.
       if ('popoverTargetElement' in HTMLButtonElement.prototype) {
@@ -185,43 +182,59 @@
     }
   }
 
-  // Bind authored copy once, before the app creates any changing game state.
-  // Translate text nodes independently so icons, controls and their listeners stay in place.
-  // Only explicitly marked, authored paragraphs use translated inline markup.
-  function bind(dictionary) {
-    Object.assign(messages, dictionary);
-    const bindings = [];
-    for (const element of document.querySelectorAll('title,meta[name="description"],body *')) {
-      if (element.closest('svg, script, style, noscript, [lang="ja"], [data-language], [data-catalog]')) continue;
-      if (element.hasAttribute('data-copy')) {
-        const key = element.dataset.copy, html = element.innerHTML;
-        bindings.push(() => { element.innerHTML = language === 'en' || !messages[key] ? html : t(key); });
-        continue;
-      }
-      if (element.closest('[data-copy]')) continue;
-      for (const attr of ['title','aria-label','alt','placeholder','content']) {
-        const english = element.getAttribute(attr);
-        if (messages[english]) bindings.push(() => element.setAttribute(attr, t(english)));
-      }
-      for (const node of element.childNodes) {
-        if (node.nodeType !== Node.TEXT_NODE) continue;
-        const original = node.data, english = original.trim();
-        if (messages[english]) bindings.push(() => { node.data = original.replace(english, () => t(english)); });
+  function translateSchema(url) {
+    const script = document.querySelector('script[type="application/ld+json"]');
+    const schema = JSON.parse(script.textContent);
+    const page = schema['@graph'][1];
+    page['@id'] = url + '#page';
+    page.url = url;
+    page.inLanguage = language;
+    page.name = document.title;
+    page.description = document.querySelector('meta[name="description"]').content;
+    const cards = document.querySelectorAll('a.game, a.video');
+    page.mainEntity?.itemListElement.forEach(listItem => {
+      const card = cards[listItem.position - 1];
+      const entry = listItem.item || listItem;
+      entry.name = card.querySelector('h3').textContent;
+      if (listItem.item) entry.description = card.querySelector('p').textContent;
+    });
+    script.textContent = JSON.stringify(schema).replaceAll('<', '\\u003c');
+  }
+  function translate() {
+    const index = { en: 1, es: 2, pt: 3 }[language];
+    document.documentElement.lang = language;
+    const messages = JSON.parse(document.querySelector('#translations').textContent);
+    for (const element of document.querySelectorAll('[data-i18n]')) {
+      for (const binding of messages[element.dataset.i18n]) {
+        const key = binding[0], text = binding[index];
+        if (typeof key === 'number') element.childNodes[key].data = text;
+        else if (key === 'parts') {
+          element.replaceChildren(...text.map((part, i) => {
+            if (i % 2 === 0) return part;
+            const span = document.createElement('span');
+            span.lang = 'ja';
+            span.textContent = part;
+            return span;
+          }));
+        } else if (key === 'html' && element.hasAttribute('data-copy')) element.innerHTML = text;
+        else element.setAttribute(key, text);
       }
     }
-    const update = () => bindings.forEach(apply => apply());
-    update();
-    controls();
-    window.addEventListener('nihongo-language-change', update);
+    // Update the shareable URL without a redirect or losing the current filter.
+    const canonical = new URL(document.querySelector('link[rel=canonical]').href);
+    translateSchema(canonical.href);
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      history.replaceState(history.state, '', canonical.pathname + location.search + location.hash);
+    }
   }
   function apply(next) {
     preference = next;
     const changed = resolve() !== language;
-    language = document.documentElement.lang = resolve();
+    language = resolve();
+    if (changed) translate();
     controls();
     if (changed) window.dispatchEvent(new Event('nihongo-language-change'));
   }
-  let stored = preference;
   function choose(next) {
     if (next !== 'auto' && !supported(next)) return;
     save(next);
@@ -239,5 +252,6 @@
   window.addEventListener('pageshow', refresh);
   window.addEventListener('storage', e => { if (e.key === key || e.key === null) refresh(); });
   window.addEventListener('languagechange', () => apply(preference));
-  window.NihongoLanguage = Object.freeze({ t, bind, controls, get language() { return language; } });
+  window.NihongoLanguage = Object.freeze({ controls, get language() { return language; } });
+  apply(preference);
 })();

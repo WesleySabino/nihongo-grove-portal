@@ -1,35 +1,59 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import sharp from 'sharp'
+import { build } from '../build.mjs'
+import { prepareAssets } from '../assets.mjs'
+import { languages } from '../seo.mjs'
 
-test('the packaged site has independent, byte-identical recovery paths and rejects empty files', t => {
-  const cwd = mkdtempSync(join(tmpdir(), 'grove-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  for (const path of ['build.mjs', 'assets.mjs', 'channel.mjs', 'catalog.json', 'layout.html', 'index.html', 'videos.html', 'public']) {
-    cpSync(path, join(cwd, path), { recursive: true })
-  }
-  const build = () => execFileSync(process.execPath, ['build.mjs'], { cwd, stdio: 'pipe' })
-  build()
-  const file = path => readFileSync(join(cwd, 'dist', path))
-  for (const path of ['index.html', 'videos.html', 'privacy.html']) {
-    const html = file(path).toString()
-    assert.ok(!html.includes('<script defer src='))
-    assert.ok(!html.includes('rel="stylesheet"'))
-    assert.ok(html.includes(file('assets/nihongo-language.js').toString()), path)
-    assert.ok(html.includes(file('assets/nihongo-language.css').toString()), path)
-    if (path === 'privacy.html') continue
-    assert.ok(html.indexOf("addEventListener('error'") < html.indexOf('<img '))
-    assert.match(html, /url\(data:image\/webp;base64,/)
-    const images = html.match(/<(?:img|source media=)[^>]*>/g)
-    for (const tag of images) {
-      const [, primary, backup] = tag.match(/src(?:set)?="(media\/[^"]+)" data-backup="(assets\/[^"]+)"/)
-      assert.ok(file(primary).length)
-      assert.deepEqual(file(primary), file(backup))
+test('packaged assets have responsive sizes, explicit dimensions and independent recovery paths', async t => {
+  const output = mkdtempSync(join(tmpdir(), 'grove-'))
+  t.after(() => rmSync(output, { recursive: true, force: true }))
+  await build(output)
+  const file = path => readFileSync(join(output, path))
+  const checked = new Set()
+  for (const lang of languages) {
+    for (const name of ['index', 'videos', 'privacy']) {
+      const path = (lang === 'en' ? '' : lang + '/') + name + '.html'
+      const html = file(path).toString()
+      assert.doesNotMatch(html, /<script [^>]*src=|rel="stylesheet"|data-size=/)
+      assert.ok(html.includes(file('assets/nihongo-language.js').toString()), path)
+      assert.ok(html.includes(file('assets/nihongo-language.css').toString()), path)
+      assert.ok(gzipSync(html).length < 32 * 1024, path)
+      assert.ok(html.includes('href="/assets/mark.svg"'))
+      if (name === 'privacy') continue
+      const listener = html.indexOf("addEventListener('error'")
+      assert.ok(listener >= 0 && listener < html.indexOf('<img '))
+      assert.match(html, /<picture><source type="image\/avif"[^>]+><img [^>]+fetchpriority="high"/)
+      for (const tag of html.match(/<img [^>]*>/g)) {
+        assert.match(tag, /width="\d+" height="\d+"/)
+        assert.match(tag, /alt="/)
+        const [, primary, backup] = tag.match(/src="(\/media\/[^"]+)" data-backup="(\/assets\/[^"]+)"/)
+        assert.ok(file(primary).length)
+        assert.deepEqual(file(primary), file(backup))
+      }
+      for (const [, srcset] of html.matchAll(/<source type="image\/avif" srcset="([^"]+)" sizes="[^"]+"/g)) {
+        let last = 0
+        for (const choice of srcset.split(', ')) {
+          const [, src, width] = choice.match(/^(\/media\/[a-f0-9]+\.avif) (\d+)w$/)
+          assert.ok(+width > last, choice)
+          last = +width
+          if (checked.has(src)) continue
+          checked.add(src)
+          const metadata = await sharp(file(src)).metadata()
+          assert.equal(metadata.width, +width)
+        }
+      }
+      for (const [, preload] of html.matchAll(/rel="preload" href="(\/media\/[^"]+\.woff2)"/g)) {
+        assert.ok(html.includes('url(' + preload + ')'))
+        assert.ok(file(preload).length < 35 * 1024)
+      }
     }
   }
-  writeFileSync(join(cwd, 'public/assets/happy.webp'), '')
-  assert.throws(build, /Empty asset: assets\/happy.webp/)
+  assert.ok(checked.size > 0)
+  writeFileSync(join(output, 'assets/happy.webp'), '')
+  await assert.rejects(prepareAssets(output, ['<img src="assets/happy.webp">']), /Empty asset: assets\/happy.webp/)
 })

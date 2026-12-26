@@ -22,13 +22,15 @@ test('Midnight Yatai has a direct play link, local artwork and translated copy',
   const cards = html.match(/<a class="game" [^>]+>[\s\S]+?<\/a>/g).filter(card => card.includes(url))
   assert.equal(cards.length, 1)
   const [card] = cards
-  assert.ok(card.includes('aria-label="Play Midnight Yatai"'))
+  assert.doesNotMatch(card, /aria-label=/, 'keep the visible game title, instructions and Play in the link name')
+  assert.ok(card.includes('>Midnight Yatai<'))
+  assert.ok(card.includes('>Play<'))
   assert.ok(card.includes('src="assets/yatai.webp"'))
   assert.ok(card.includes(game.description))
   for (const code of ['es', 'pt']) {
     const text = game.translations[code].description
     assert.notEqual(text, game.description)
-    assert.ok(card.includes(`data-${code}="${text}"`))
+    assert.ok(render(catalog, code).includes(`>${text}</span>`))
   }
   assert.ok(readFileSync('public/privacy.html', 'utf8').includes(`href="${url}"`))
   assert.ok(readFileSync('public/assets/nihongo-language.js', 'utf8').includes(new URL(url).hostname))
@@ -55,6 +57,24 @@ test('the portal only counts the exact Midnight Yatai link after opt-in', () => 
     follow(url)
     assert.deepEqual(opens(), consent === 'accepted' ? ['yatai'] : [])
   }
+})
+
+test('opted-in analytics groups localized pages and omits private URL details', () => {
+  const script = readFileSync('public/assets/nihongo-analytics.js', 'utf8')
+  const window = { dataLayer: [], addEventListener() {}, setInterval() {} }
+  const document = {
+    readyState: 'loading', cookie: 'ng_analytics_consent=accepted',
+    referrer: 'https://example.org/path?secret=1', addEventListener() {},
+    createElement: () => ({}), head: { appendChild() {} }
+  }
+  const location = new URL('https://nihongogrove.top/pt/videos.html?private=1#songs')
+  runInNewContext(script, { window, document, navigator: {}, URL, location })
+  window.NihongoAnalytics.pageView('/es/videos?private=2')
+  window.NihongoAnalytics.pageView('/es/privacy.html#fragment')
+  window.NihongoAnalytics.pageView('/pt/')
+  const views = window.dataLayer.filter(entry => entry[1] === 'page_view').map(entry => entry[2])
+  assert.deepEqual(views.map(view => view.page_location), ['/videos.html', '/privacy.html', '/'].map(path => location.origin + path))
+  assert.ok(views.every(view => view.page_referrer === 'https://example.org/'))
 })
 
 test('the header and study card link straight to the deck site without scripts', () => {
@@ -89,9 +109,12 @@ test('translated catalog entries use escaped text with English as a fallback', (
   const item = { ...catalog.games[0], title: 'Trees & flowers', description: 'Practice <ten> words.',
     translations: { es: { title: 'Árboles', description: 'Flores <de> "verano"' }, pt: { title: 'Árvores' } } }
   const result = render({ games: [item] })
-  assert.match(result, /data-es="Árboles" data-pt="Árvores">Trees &amp; flowers</)
+  assert.ok(result.includes('>Trees &amp; flowers<'))
   assert.ok(result.includes('Practice &lt;ten&gt; words.'))
-  assert.ok(result.includes('data-es="Flores &lt;de&gt; &quot;verano&quot;">Practice &lt;ten&gt; words.<'))
+  const es = render({ games: [item] }, 'es')
+  const pt = render({ games: [item] }, 'pt')
+  assert.ok(es.includes('>Árboles<') && es.includes('>Flores &lt;de&gt; "verano"<'))
+  assert.ok(pt.includes('>Árvores<') && pt.includes('>Practice &lt;ten&gt; words.<'))
   assert.throws(() => render({ games: [{ ...item, translations: { es: { title: ' ' } } }] }))
 })
 

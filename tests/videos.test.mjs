@@ -20,13 +20,30 @@ test('the offline library includes the channel lesson, a local poster and a no-s
   }
 })
 
+test('video translations apply to exact titles, prefer editorial overrides and mark English fallbacks', () => {
+  const translations = JSON.parse(readFileSync('video-titles.json', 'utf8'))
+  for (const [index, lang] of ['es', 'pt'].entries()) {
+    const html = renderLibrary(videos, lang)
+    for (const { title } of videos) {
+      const translated = translations[title][index]
+      assert.ok(html.includes('>' + translated + '</span>'))
+      assert.ok(html.includes('"name":' + JSON.stringify(translated)))
+    }
+  }
+  const custom = { ...lesson, translations: { es: { title: 'Lección de prueba' } } }
+  assert.ok(renderLibrary([custom], 'es').includes('>Lección de prueba</span>'))
+  const changed = { ...custom, title: 'An updated video' }
+  assert.match(renderLibrary([changed], 'pt'), /<span lang="en"[^>]*>An updated video<\/span>/)
+  assert.match(renderLibrary([changed], 'es'), /<span lang="es"[^>]*>Lección de prueba<\/span>/)
+})
+
 test('Shorts and lessons have separate shelves, including when the channel has only Shorts', () => {
   const older = { ...lesson, id: 'abcde_fghij', duration: 3662 }
   const html = renderLibrary([short, lesson, older])
   assert.equal(html.match(/data-video="/g).length, 3)
   assert.match(html, /data-shelf="short"/)
   assert.ok(html.includes('href="https://www.youtube.com/shorts/testShort-1"'))
-  assert.ok(html.includes('橋 &amp; 箸 &lt;はし&gt;'))
+  assert.ok(html.includes('<span lang="ja">橋</span> &amp; <span lang="ja">箸</span> &lt;<span lang="ja">はし</span>&gt;'))
   assert.ok(html.includes('>1:20</span>'))
   assert.ok(html.includes('>1:01:02</span>'))
   assert.ok(!renderLibrary([{ ...short, duration: null }]).includes('class="duration"'))

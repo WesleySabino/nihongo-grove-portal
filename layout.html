@@ -3,32 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{title}}</title>
-  <meta name="description" content="{{description}}">
-  <meta name="theme-color" content="#fffcf3">
-  <link rel="canonical" href="https://nihongogrove.top/{{path}}">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{{title}}">
-  <meta property="og:url" content="https://nihongogrove.top/{{path}}">
-  <meta property="og:description" content="{{description}}">
-  <meta property="og:image" content="https://nihongogrove.top/assets/grove-share.jpg">
-  <meta property="og:image:alt" content="A little water spirit reads a book in a sunny Japanese grove beside a red bridge.">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icon.png">
+  <!-- image preload -->
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- head -->
   <link rel="stylesheet" href="styles.css">{{extraStyle}}
   <link rel="stylesheet" href="assets/nihongo-analytics.css">
   <link rel="stylesheet" href="assets/nihongo-language.css">
   <script src="images.js"></script>
   <script defer src="assets/nihongo-language.js"></script>
-  <script defer src="translations.js"></script>
   <script defer src="portal.js"></script>
   <script defer src="assets/nihongo-analytics.js" data-app="hub" data-measurement-id="G-F69S8JDW5M"></script>
-  <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebSite","name":"Nihongo Grove","url":"https://nihongogrove.top/","inLanguage":["en","es","pt"],"about":"Learning Japanese"}
-  </script>
 </head>
 <body id="top" class="ng-has-settings">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -68,14 +53,27 @@
         <button class="about" type="button" aria-haspopup="dialog" hidden>About</button>
       </nav>
       <select data-language hidden></select>
+      <!-- languages -->
     </div>
   </header>
   <!-- content -->
+  <aside class="consent wrap" aria-labelledby="consent-title" hidden>
+    <div>
+      <h2 id="consent-title">Optional analytics</h2>
+      <p>Analytics is off. You can share basic device and visit information with Google Analytics to help us understand which games people play.</p>
+      <a href="privacy.html">Privacy and cookies</a>
+    </div>
+    <div class="choices">
+      <button type="button" data-choice="denied">Decline analytics</button>
+      <button type="button" data-choice="accepted">Allow analytics</button>
+    </div>
+  </aside>
   <footer>
     <div class="wrap">
       <a href="{{home}}#top" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Nihongo Grove</a>
       <a href="https://x.com/nihongogrove">Follow on X</a>
-      <button type="button" data-analytics-settings hidden>Analytics and privacy</button>
+      <a href="privacy.html">Privacy and cookies</a>
+      <button type="button" data-analytics-settings hidden>Analytics settings</button>
       <a href="https://github.com/WesleySabino/japanese-games">Game source</a>
       <a href="https://sabinolab.site/">Credits</a>
     </div>

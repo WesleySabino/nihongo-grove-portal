@@ -1,12 +1,9 @@
   <main>
     <section class="hero" aria-labelledby="intro">
-      <picture>
-        <source media="(max-width: 740px)" srcset="assets/grove-small.webp">
-        <img src="assets/grove.webp" alt="" width="2172" height="724" fetchpriority="high">
-      </picture>
+      <img src="assets/grove.webp" alt="" data-size="hero" fetchpriority="high">
       <div class="wrap">
         <div class="intro">
-          <h1 id="intro">Learn Japanese<br>through <em>play.<svg aria-hidden="true" viewBox="0 0 177 20" preserveAspectRatio="none">
+          <h1 id="intro">Learn Japanese <br>through <em>play.<svg aria-hidden="true" viewBox="0 0 177 20" preserveAspectRatio="none">
             <path fill="#f0af31" d="M1 14Q60-3 155 5l20 4-7 1 5 3Q105 5 5 18L9 16 0 17Z"/>
           </svg></em></h1>
           <p>Read kana, build words and take orders in Japanese. Play free in your browser.</p>
@@ -25,7 +22,7 @@
         <h2 id="study-title"><svg aria-hidden="true"><use href="#sprig"/></svg>Study materials<svg aria-hidden="true"><use href="#sprig"/></svg></h2>
         <div class="grid">
           <a href="https://decks.nihongogrove.top/" class="resource" id="decks">
-            <img src="assets/decks.webp" width="118" height="118" loading="lazy" alt="">
+            <img src="assets/decks.webp" data-size="icon" loading="lazy" fetchpriority="low" alt="">
             <div>
               <h3 id="decks-title">Anki decks</h3>
               <p>Learn 320 Japanese words with illustrated flashcards and audio.</p>
@@ -33,7 +30,7 @@
             </div>
           </a>
           <a href="videos.html" class="resource" id="videos">
-            <img src="assets/videos.webp" width="118" height="118" loading="lazy" alt="">
+            <img src="assets/videos.webp" data-size="icon" loading="lazy" fetchpriority="low" alt="">
             <div>
               <h3>YouTube videos</h3>
               <p>Learn Japanese grammar with Aoba through lessons, Shorts and songs.</p>

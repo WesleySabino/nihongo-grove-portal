@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nihongo Grove | Privacy and cookies</title>
-  <meta name="description" content="How Nihongo Grove handles language, progress and optional analytics.">
+  <!-- head -->
   <link rel="stylesheet" href="assets/nihongo-analytics.css">
   <link rel="stylesheet" href="assets/nihongo-language.css">
   <script defer src="assets/nihongo-language.js"></script>
-  <script defer src="assets/privacy.js"></script>
   <script defer src="assets/nihongo-analytics.js" data-measurement-id="G-F69S8JDW5M"></script>
   <style>
     body{margin:0;background:#fffcf3;color:#173c31;font:16px/1.65 system-ui,sans-serif}
     main{max-width:740px;margin:auto;padding:32px 22px 80px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:44px}
     h1,h2{line-height:1.2;margin-top:32px}
     a{color:#173c31}code{font-size:.9em;overflow-wrap:anywhere}
     dd{margin:2px 0 16px}.note{background:#e8f0e1;padding:16px;border-left:4px solid #315640}
@@ -22,11 +20,11 @@
 </head>
 <body class="ng-has-settings">
 <main>
-  <header><a href="./">← Back to this app</a><select data-language hidden></select></header>
+  <header><a href="./">← Back to Nihongo Grove</a><select data-language hidden></select><!-- languages --></header>
   <h1>Privacy and cookies</h1>
   <p>Updated 17 December 2026. This notice covers Nihongo Grove, Kana Rain, Kotoba Bloom, Midnight Yatai and Japanese Core.</p>
   <p class="note">All games work with analytics off. We load Google Analytics 4 only after you choose to allow it. If you decline, we send no analytics requests to Google.</p>
-  <button type="button" data-analytics-settings>Analytics settings</button>
+  <button type="button" data-analytics-settings hidden>Analytics settings</button>
   <h2>What we measure</h2>
   <p>We count visits, games opened from the portal, and the start and end of practice sessions and puzzles. The portal can count clicks on Midnight Yatai. The game itself runs without analytics. Events use fixed categories for the app, page, activity and completion reason. We exclude URL parameters and fragments and keep only the origin of the referring site.</p>
   <p>With your permission, your browser connects to Google. Google receives your IP address and processes browser and session identifiers, device information and approximate location. We disable advertising storage, Google signals and ad personalization in our tag.</p>
@@ -47,8 +45,8 @@
   <h2>Changing your mind</h2>
   <p>Open analytics settings and turn analytics off to stop future measurement and remove accessible analytics cookies. Open tabs check before events, on focus and visibility changes and periodically. Background tabs may take longer. Turning analytics off leaves your progress intact and cannot recall data already sent.</p>
   <p>We never replay activity from before consent. Offline use, privacy settings and blockers can make reports incomplete. Finishing a session does not establish mastery.</p>
-  <button type="button" data-analytics-settings>Analytics settings</button>
-  <p><a href="https://nihongogrove.top/">Nihongo Grove</a> · <a href="https://kana-rain.nihongogrove.top/">Kana Rain</a> · <a href="https://kotoba-bloom.nihongogrove.top/">Kotoba Bloom</a> · <a href="https://midnight-yatai.nihongogrove.top/">Midnight Yatai</a> · <a href="https://kana.nihongogrove.top/">Japanese Core</a></p>
+  <button type="button" data-analytics-settings hidden>Analytics settings</button>
+  <p><a href="./">Nihongo Grove</a> · <a href="https://kana-rain.nihongogrove.top/">Kana Rain</a> · <a href="https://kotoba-bloom.nihongogrove.top/">Kotoba Bloom</a> · <a href="https://midnight-yatai.nihongogrove.top/">Midnight Yatai</a></p>
 </main>
 </body>
 </html>

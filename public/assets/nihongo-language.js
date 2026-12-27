@@ -198,6 +198,16 @@
       entry.name = card.querySelector('h3').textContent;
       if (listItem.item) entry.description = card.querySelector('p').textContent;
     });
+    const faq = schema['@graph'].find(node => node['@type'] === 'FAQPage');
+    if (faq) {
+      faq['@id'] = url + '#faq';
+      faq.inLanguage = language;
+      document.querySelectorAll('.faq-item').forEach((item, i) => {
+        if (!faq.mainEntity[i]) return;
+        faq.mainEntity[i].name = item.querySelector('summary').textContent;
+        faq.mainEntity[i].acceptedAnswer.text = item.querySelector('p').textContent;
+      });
+    }
     script.textContent = JSON.stringify(schema).replaceAll('<', '\\u003c');
   }
   function translate() {

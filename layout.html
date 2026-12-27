@@ -41,6 +41,8 @@
       <circle cx="13" cy="5" r="2.5" fill="#edae40"/>
     </symbol>
     <symbol id="play" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2.8a1.45 1.45 0 0 1 2.2-1.24l8.7 5.2a1.45 1.45 0 0 1 0 2.48l-8.7 5.2A1.45 1.45 0 0 1 3 13.2Z"/></symbol>
+    <symbol id="x-logo" viewBox="0 0 24 24"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12Z"/></symbol>
+    <symbol id="instagram-logo" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor"/></symbol>
   </svg>
   <a href="#{{target}}" class="skip">{{skip}}</a>
   <header>
@@ -71,7 +73,10 @@
   <footer>
     <div class="wrap">
       <a href="{{home}}#top" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Nihongo Grove</a>
-      <a href="https://x.com/nihongogrove">Follow on X</a>
+      <div class="social" aria-label="Social profiles">
+        <a class="social-link" href="https://x.com/nihongogrove" rel="me" title="Follow on X"><svg aria-hidden="true"><use href="#x-logo"/></svg><span class="sr-only">Follow on X</span></a>
+        <a class="social-link" href="https://www.instagram.com/nihongogrove/" rel="me" title="Follow on Instagram"><svg aria-hidden="true"><use href="#instagram-logo"/></svg><span class="sr-only">Follow on Instagram</span></a>
+      </div>
       <a href="privacy.html">Privacy and cookies</a>
       <button type="button" data-analytics-settings hidden>Analytics settings</button>
       <a href="https://github.com/WesleySabino/japanese-games">Game source</a>

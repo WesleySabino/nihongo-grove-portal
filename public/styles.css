@@ -76,7 +76,7 @@ header { position: relative; z-index: 1; background: var(--paper); box-shadow: 0
 nav .compact { display: none }
 nav { gap: clamp(.8rem, 2vw, 2.1rem); font-size: 1.04rem; font-weight: 780 }
 nav a, nav button { min-height: 44px; gap: .55rem }
-nav a[aria-current], nav a:hover, .about:hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: .36rem; text-decoration-color: #de972c; text-decoration-thickness: .14em }
+nav a[aria-current], nav a:hover, .about:hover, footer a:not(.brand):not(.social-link):hover { text-decoration: underline; text-underline-offset: .36rem; text-decoration-color: #de972c; text-decoration-thickness: .14em }
 form button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e9f0e2; flex: none }
 form button:hover { background: #d9e9d1 }
 
@@ -124,6 +124,13 @@ footer { background: #eef2e6; padding: 1.8rem 0 }
 footer .wrap { gap: 1rem 1.6rem; font-weight: 730 }
 footer a, footer button { display: inline-flex; align-items: center; min-height: 44px }
 footer .brand { font-size: 1.28rem; gap: .45rem }
+.social { display: inline-flex; align-items: center; gap: .35rem }
+.social-link {
+  justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  color: var(--ink); transition: background .18s, color .18s;
+}
+.social-link svg { width: 1.2rem; height: 1.2rem; display: block }
+.social-link:hover { background: #dce6d2; color: var(--green) }
 dialog { padding: 2rem; width: min(90%, 29rem); background: var(--paper); border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 12px 42px #0e241b30 }
 dialog::backdrop { background: #122f27a6 }
 dialog img { display: block; margin-inline: auto }

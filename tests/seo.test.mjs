@@ -58,7 +58,7 @@ test('the sitemap covers each indexable page and every translation has reciproca
       assert.doesNotMatch(meta('robots'), /noindex|nofollow/)
       assert.deepEqual(links('canonical').map(a => a.href), [urls[lang]])
       assert.ok(listed.includes(urls[lang]))
-      assert.deepEqual(Object.fromEntries(links('alternate').map(a => [a.hreflang, a.href])), urls)
+      assert.deepEqual(Object.fromEntries(links('alternate').filter(a => a.hreflang).map(a => [a.hreflang, a.href])), urls)
       assert.equal(meta('og:url'), urls[lang])
       assert.ok(meta('og:locale').startsWith(lang + '_'))
       for (const prefix of ['og:', 'twitter:']) {

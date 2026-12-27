@@ -3,7 +3,16 @@ import { pathToFileURL } from 'node:url'
 import { join, dirname } from 'node:path'
 import { prepareAssets } from './assets.mjs'
 import { fetchPosters, songPlaylistId, songPlaylistUrl } from './channel.mjs'
-import { languages, localizedPage, sitemap } from './seo.mjs'
+import {
+  faqs,
+  languages,
+  localizedPage,
+  renderHomeMarkdown,
+  renderLlmsFullTxt,
+  renderLlmsTxt,
+  renderVideosMarkdown,
+  sitemap
+} from './seo.mjs'
 
 const videoTitles = JSON.parse(readFileSync('video-titles.json', 'utf8'))
 
@@ -62,6 +71,13 @@ function game(item) {
   </a>`
 }
 
+function faqItem({ question, answer }, index) {
+  return `<details class="faq-item"${index === 0 ? ' open' : ''}>
+    <summary>${escape(question)}</summary>
+    <p>${escape(answer)}</p>
+  </details>`
+}
+
 function layout(content, settings) {
   return readFileSync('layout.html', 'utf8')
     .replace(/{{(\w+)}}/g, (_, key) => settings[key] ?? '')
@@ -72,6 +88,7 @@ export function render({ games }, lang = 'en') {
   if (!games.length) throw new Error('Add a game to the portal')
   const home = readFileSync('index.html', 'utf8')
     .replace('<!-- games -->', () => games.map(game).join('\n'))
+    .replace('<!-- faq -->', () => faqs.map(faqItem).join('\n'))
   const html = layout(home, {
     extraStyle: '<link rel="stylesheet" href="covers.css">',
     home: '', current: '', target: 'games', skip: 'Skip to games'
@@ -179,6 +196,10 @@ export async function build(output, online = false) {
   }
   writeFileSync(join(output, 'videos.json'), JSON.stringify(videos))
   writeFileSync(join(output, 'sitemap.xml'), sitemap())
+  writeFileSync(join(output, 'llms.txt'), renderLlmsTxt(catalog, videos))
+  writeFileSync(join(output, 'llms-full.txt'), renderLlmsFullTxt(catalog, videos))
+  writeFileSync(join(output, 'index.html.md'), renderHomeMarkdown(catalog))
+  writeFileSync(join(output, 'videos.html.md'), renderVideosMarkdown(videos))
   console.log(`Built ${Object.keys(pages).length} pages with ${videos.length} video(s)`)
 }
 

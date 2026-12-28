@@ -1,0 +1,79 @@
+@font-face {
+  font-family: Fraunces;
+  src: url(../assets/fonts/fraunces.woff2) format("woff2");
+  font-weight: 640;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url(../assets/fonts/nunito.woff2) format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0 auto;
+  width: min(1060px, 92%);
+  background: #fffdf5;
+  color: #334e43;
+  font: 500 18px/1.65 Nunito, sans-serif;
+}
+a { color: #226743; text-underline-offset: .2em }
+a:hover, a:focus-visible { color: #93452a }
+:focus-visible { outline: 3px solid #e9a143; outline-offset: 5px }
+header, nav, footer, .brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+header, footer { padding: 24px 0; font-size: 16px; font-weight: 750 }
+header { justify-content: space-between; margin-bottom: 12px }
+header a, footer a { text-decoration: none }
+header a[aria-current], header a:hover, footer a:hover { text-decoration: underline; text-underline-offset: .35em }
+.brand, h1, h2 { color: #1b4938; font: 640 1.4em/1.16 Fraunces, Georgia, serif }
+.brand { gap: 8px }
+.hero {
+  background: #faedd4 url(../assets/grove-small.webp) right center / cover no-repeat;
+  border-radius: 24px;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3;
+  display: grid;
+  align-items: center;
+  padding: 5%;
+}
+.eyebrow { color: #316544; font-size: .77em; font-weight: 850; letter-spacing: .09em; text-transform: uppercase }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); letter-spacing: -.035em; margin: .18em 0 }
+h2 { font-size: 1.5em; margin: 1.55em 0 .45em; letter-spacing: -.02em }
+p, dl { margin: .7em 0 }
+article { margin: 42px auto 65px; width: min(100%, 710px) }
+.intro { font-size: 1.26em; color: #204c38; font-weight: 720; line-height: 1.45 }
+dt, strong { color: #214836; font-weight: 810 }
+dd { margin: .2em 0 1em }
+ul { padding-left: 1.15em }
+li { margin: .65em 0 }
+.date { color: #546b60; font-size: .9em; margin-bottom: 1.8em }
+footer { border-top: 1px solid #d6e1d2; padding-bottom: 42px }
+footer a:first-child { margin-right: auto }
+@media(max-width:810px) {
+  .hero {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 28px 6% 39%;
+    background-position: right bottom;
+    background-size: auto 100%, auto 40vw;
+    background-image: linear-gradient(#fcf0d8 0%, #fcf0d8 calc(100% - 40vw), transparent calc(100% - 29vw)), url(../assets/grove-small.webp);
+  }
+}
+@media(max-width:560px) {
+  body { width: 89%; font-size: 16.5px }
+  header { padding: 20px 0 13px; gap: 18px }
+  nav { width: 100%; justify-content: space-between; padding-right: 8px }
+  article { margin: 28px auto 42px }
+  footer a:first-child { width: 100% }
+  .hero { padding: 20px 6% 44%; background-size: 100% 100%, auto 42vw }
+  .eyebrow { font-size: .71em }
+  .intro { font-size: 1.18em }
+  h2 { font-size: 1.38em }
+}

@@ -15,6 +15,7 @@ import {
 
 const catalog = JSON.parse(readFileSync('catalog.json', 'utf8'))
 const translations = JSON.parse(readFileSync('translations.json', 'utf8'))
+const gameRepository = /github\.com\/WesleySabino\/japanese-games/i
 
 function extractJsonLd(html) {
   const match = html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)
@@ -53,6 +54,7 @@ test('pages publish AI discovery metadata, EducationalOrganization, BreadcrumbLi
     const privacy = renderPrivacy(lang)
 
     for (const html of [home, videos, privacy]) {
+      assert.doesNotMatch(html, gameRepository)
       assert.ok(html.includes('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'))
       assert.ok(html.includes('<link rel="describedby" href="https://nihongogrove.top/llms.txt">'))
     }
@@ -105,6 +107,10 @@ test('robots.txt allows AI and search bots and build emits llms.txt, llms-full.t
   assert.equal(llmsFull, renderLlmsFullTxt(catalog, catalog.videos))
   assert.equal(homeMd, renderHomeMarkdown(catalog))
   assert.equal(videosMd, renderVideosMarkdown(catalog.videos))
+
+  for (const doc of [llms, llmsFull, homeMd, videosMd]) {
+    assert.doesNotMatch(doc, gameRepository)
+  }
 
   for (const doc of [llms, llmsFull, homeMd]) {
     assert.ok(doc.includes('https://www.instagram.com/nihongogrove/'))

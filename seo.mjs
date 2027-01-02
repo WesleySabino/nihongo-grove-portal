@@ -7,10 +7,9 @@ const decksUrl = 'https://decks.nihongogrove.top/'
 const youtubeUrl = 'https://www.youtube.com/@NihongoGrove'
 const xUrl = 'https://x.com/nihongogrove'
 const instagramUrl = 'https://www.instagram.com/nihongogrove/'
-const sourceUrl = 'https://github.com/WesleySabino/japanese-games'
 const portalSourceUrl = 'https://github.com/WesleySabino/nihongo-grove-portal'
 const creditsUrl = 'https://sabinolab.site/'
-const sameAs = [youtubeUrl, xUrl, instagramUrl, sourceUrl, portalSourceUrl]
+const sameAs = [youtubeUrl, xUrl, instagramUrl, portalSourceUrl]
 
 export const languages = ['en', 'es', 'pt']
 const names = ['English', 'Español', 'Português']
@@ -144,7 +143,6 @@ export function renderHomeMarkdown({ games }) {
     `- [X (@nihongogrove)](${xUrl})`,
     `- [Instagram (@nihongogrove)](${instagramUrl})`,
     `- [YouTube (@NihongoGrove)](${youtubeUrl})`,
-    `- [Game source on GitHub](${sourceUrl})`,
     `- [Privacy and cookies](${site}privacy.html)`,
     `- [Sabino Lab (Credits)](${creditsUrl})`,
     ''
@@ -200,7 +198,6 @@ export function renderLlmsTxt({ games }, videos) {
     '## Official Profiles & Source',
     `- [X (@nihongogrove)](${xUrl}): Official X profile for Nihongo Grove.`,
     `- [Instagram (@nihongogrove)](${instagramUrl}): Official Instagram profile for Nihongo Grove.`,
-    `- [Game source](${sourceUrl}): Open-source code for Kana Rain and Kotoba Bloom (MIT license).`,
     `- [Portal source](${portalSourceUrl}): Open-source portal repository (MIT license).`,
     `- [Sabino Lab](${creditsUrl}): Creator credits.`,
     ''
@@ -266,7 +263,6 @@ export function renderLlmsFullTxt({ games }, videos) {
     `- X: ${xUrl}`,
     `- Instagram: ${instagramUrl}`,
     `- YouTube: ${youtubeUrl}`,
-    `- Game source: ${sourceUrl}`,
     `- Portal source: ${portalSourceUrl}`,
     `- Privacy policy: ${site}privacy.html`,
     `- Credits: ${creditsUrl}`,

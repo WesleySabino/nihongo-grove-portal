@@ -12,6 +12,8 @@ import { languages } from '../seo.mjs'
 test('packaged assets have responsive sizes, explicit dimensions and independent recovery paths', async t => {
   const output = mkdtempSync(join(tmpdir(), 'grove-'))
   t.after(() => rmSync(output, { recursive: true, force: true }))
+  // Release file handles so the test can overwrite and remove built images on Windows.
+  sharp.cache(false)
   await build(output)
   const file = path => readFileSync(join(output, path))
   const icon = file('favicon.ico')
